@@ -1,0 +1,5 @@
+config.env
+dane/
+.sekrety/
+__pycache__/
+*.tmp
