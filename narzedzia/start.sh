@@ -1,6 +1,7 @@
 #!/bin/bash
 # Uruchamia asystentkę w tle (tmux) z kanałem Telegram. Podłączenie się: tmux attach -t <sesja>; odłączenie: Ctrl+B, D.
 R="$(cd "$(dirname "$0")/.." && pwd)"; set -a; . "$R/config.env"; set +a
+python3 "$R/narzedzia/telegram_watek.py" >/dev/null 2>&1 || true  # numery tematów grup (wraca po aktualizacji wtyczki)
 if tmux has-session -t "$TMUX_SESJA" 2>/dev/null; then echo "Asystentka już działa (tmux attach -t $TMUX_SESJA)"; exit 0; fi
 tmux new -d -s "$TMUX_SESJA" "cd '$ASYSTENTKA_DOM' && (claude --continue --channels plugin:telegram@claude-plugins-official || claude --channels plugin:telegram@claude-plugins-official)"
 # pierwsze uruchomienie Claude Code pyta o motyw i pokazuje uwagi bezpieczeństwa — przechodzę je Enterem

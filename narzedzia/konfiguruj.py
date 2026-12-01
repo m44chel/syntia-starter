@@ -120,6 +120,7 @@ def wtyczka() -> None:
     lista = subprocess.run(["claude", "plugin", "list"], capture_output=True, text=True, timeout=60).stdout if r else ""
     if r and "telegram@claude-plugins-official" in lista:
         print("  ✓ wtyczka Telegram zainstalowana w Claude Code")
+        subprocess.run(["python3", str(R / "narzedzia" / "telegram_watek.py")], timeout=30)
     else:
         print("  ! Nie udało się zainstalować wtyczki automatycznie. Zrób to w Claude Code: /plugin install telegram@claude-plugins-official")
 
