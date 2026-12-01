@@ -62,8 +62,16 @@ bash ~/syntia-starter/narzedzia/start.sh
 Gotowe. Napisz do niej na Telegramie. Asystentka działa w tle (tmux): podejrzysz ją przez `tmux attach -t asystentka`,
 odłączysz się `Ctrl+B`, potem `D`.
 
+## Czy wszystko żyje?
+```bash
+python3 ~/syntia-starter/narzedzia/stan.py            # szybki przegląd: ptaszki albo podpowiedź, co poprawić
+python3 ~/syntia-starter/narzedzia/stan.py --kontra   # dodatkowo pyta Kontrę, czy odpowiada
+```
+
 ## Pierwsza rozmowa
-Napisz jej, kim jesteś i nad czym pracujesz. Poproś, żeby zapisała najważniejsze ustalenia w `pamiec/decyzje.md`. Od tej chwili:
+Napisz jej, kim jesteś i nad czym pracujesz. Na start pokaże Ci Kontrę w akcji: przygotuje mały plan na tydzień,
+da go Kontrze do sprawdzenia i pokaże Ci jedno i drugie. Co rano o 6:30 dostaniesz też na Telegramie wypominki od Kontry
+(wyłączysz je w `config.env`: `KONTRA_TELEGRAM=nie`). Poproś, żeby zapisała najważniejsze ustalenia w `pamiec/decyzje.md`. Od tej chwili:
 - każdą Twoją decyzję zapisuje,
 - każdą obietnicę z terminem wpisuje do `narzedzia/obietnice.py`, a Sekretarz jej przypomina,
 - zanim pokaże Ci coś ważnego, daje to do sprawdzenia Kontrze,

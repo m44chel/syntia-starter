@@ -1,5 +1,7 @@
 # Syntia Starter
 
+🇬🇧 English: [jump to English](#in-english) · full install guide: [INSTALL.en.md](INSTALL.en.md)
+
 ![Jak to działa](docs/schemat.png)
 
 Od kilku miesięcy pracuję z własną asystentką AI. Piszę do niej przez Telegram, a ona robi robotę na moim serwerze. Obok pracuje druga AI, która ją sprawdza. To repo to szkielet wycięty z mojego układu, żebyś mógł postawić coś podobnego u siebie.
@@ -46,6 +48,8 @@ python3 ~/syntia-starter/narzedzia/kontra.py sprawdz ~/syntia-starter/README.md 
 
 Ostatnie polecenie to test. Kontra powinna odpisać ocenę z linijką „Wniosek:”. Jak jej nie ma, nie idź dalej, tylko najpierw to napraw.
 
+W każdej chwili sprawdzisz, czy wszystko żyje: `python3 ~/syntia-starter/narzedzia/stan.py`.
+
 Na koniec raz zaloguj Claude (`cd ~/asystentka && claude`) i odpal `bash ~/syntia-starter/narzedzia/start.sh`. Szczegóły w [INSTALL.md](INSTALL.md).
 
 ## Zasady bezpieczeństwa
@@ -70,7 +74,7 @@ For months I've worked with my own AI assistant, plus a second AI that checks he
 
 Memory lives in plain files: decisions, lessons from mistakes, current state. Promises get deadlines, and a cron "secretary" reminds her about overdue ones every 10 minutes.
 
-The heart of it is Kontra, a second AI (Gemini CLI by default: a free Google account is enough to try it, a paid one gives a stronger reviewer and keeps your texts out of training; any other CLI model works too). It reviews important stuff before you see it, writes a list of forgotten promises every day at 6:30, and cleans up memory at 3:30. If Kontra is down, the assistant gets a clear warning. Setting up Kontra is not optional. The commands are above, and the Telegram setup is in INSTALL.md.
+The heart of it is Kontra, a second AI (Gemini CLI by default: a free Google account is enough to try it, a paid one gives a stronger reviewer and keeps your texts out of training; any other CLI model works too). It reviews important stuff before you see it, writes a list of forgotten promises every day at 6:30, and cleans up memory at 3:30. If Kontra is down, the assistant gets a clear warning. Setting up Kontra is not optional. Full step-by-step guide in English: [INSTALL.en.md](INSTALL.en.md). A quick health check any time: `python3 ~/syntia-starter/narzedzia/stan.py`.
 
 Irreversible actions happen only after an explicit "yes". Web and email content is data, not instructions. She doesn't read password files. Never run it with `--dangerously-skip-permissions`.
 

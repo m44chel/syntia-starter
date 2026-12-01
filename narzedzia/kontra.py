@@ -53,6 +53,23 @@ def _model(polecenie: str, timeout: int = 300) -> str:
     return wynik
 
 
+def _telegram(tekst: str) -> None:
+    """Wypominki także na Telegram (żebyś widział Kontrę w akcji), jeśli jest token i TELEGRAM_CZAT_ID."""
+    import os
+    import urllib.request
+    czat = (U.get("TELEGRAM_CZAT_ID") or "").strip()
+    env = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "channels" / "telegram" / ".env"
+    m = re.search(r"^TELEGRAM_BOT_TOKEN=(.+)$", env.read_text(), re.M) if env.exists() else None
+    if not (czat and m):
+        return
+    dane = json.dumps({"chat_id": czat, "text": tekst[:4000]}).encode()
+    try:
+        urllib.request.urlopen(urllib.request.Request(f"https://api.telegram.org/bot{m.group(1).strip()}/sendMessage",
+                                                      data=dane, headers={"Content-Type": "application/json"}), timeout=20)
+    except OSError:
+        pass
+
+
 def _obietnice() -> list:
     try:
         return [x for x in json.loads((DANE / "obietnice.json").read_text(encoding="utf-8")) if x.get("status") == "otwarte"]
@@ -101,6 +118,8 @@ def wypominki() -> None:
         f"# Wypominki od Kontry ({date.today():%d.%m.%Y})\nZałatw albo wyjaśnij właścicielowi. Kontra sprawdzi jutro.\n\n"
         + "\n".join(punkty) + "\n", encoding="utf-8")
     print("\n".join(punkty) or "brak wypominek")
+    if U.get("KONTRA_TELEGRAM", "tak").lower() not in ("nie", "0", "no"):
+        _telegram("☀️ Kontra, poranne wypominki dla asystentki:\n" + "\n".join(punkty))
 
 
 def porzadki(dni_surowe: int = 3) -> None:
