@@ -42,6 +42,7 @@ The installer checks your software and asks a few questions (in Polish): the ass
 Then it asks you to send any message to your bot. That's how it recognizes you, and from then on only you can talk to her.
 It installs the Telegram plugin, creates the assistant's folder (`~/asystentka`) with her rules (`CLAUDE.md`) and memory,
 and sets up the scheduled jobs: the Secretary (every 10 minutes), memory cleanup (3:30) and Kontra's reminders (6:30).
+At the end it walks you through steps 2–4 itself (Gemini and Claude login, Kontra test, start). Below is the same by hand, in case something interrupts it.
 You can run it again any time, nothing gets duplicated. Settings live in `~/syntia-starter/config.env`.
 
 ## Step 2 — connect the second AI (Kontra)

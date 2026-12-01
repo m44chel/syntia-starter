@@ -72,11 +72,8 @@ LINIE="*/10 * * * * $P python3 $R/narzedzia/obietnice.py przypomnij >> $ASYSTENT
 { crontab -l 2>/dev/null | grep -v '# syntia-starter' || true; echo "$LINIE"; } | crontab -
 ok "crontab: Sekretarz co 10 min, porządki pamięci 3:30, wypominki Kontry 6:30"
 
-G=$'\e[1;32m'; N=$'\e[0m'
-echo
-echo "${G}✅ Gotowe. Teraz wpisz dokładnie to (po kolei):${N}"
-echo "   gemini                                   # zaloguj kontem Google, potem /quit"
-echo "   python3 $R/narzedzia/kontra.py sprawdz $R/README.md \"test Kontry\"   # ma odpisać „Wniosek: …”"
-echo "   cd $ASYSTENTKA_DOM && claude             # zaloguj Claude, zaufaj katalogowi, potem /exit"
-echo "   bash $R/narzedzia/start.sh               # start — napisz do bota na Telegramie"
-echo "   python3 $R/narzedzia/stan.py             # w każdej chwili: czy wszystko żyje?"
+if [ -t 0 ]; then
+  bash "$R/narzedzia/prowadz.sh"
+else
+  echo "Gotowe. Dokończ: bash $R/narzedzia/prowadz.sh (logowanie Gemini i Claude, test Kontry, start)."
+fi

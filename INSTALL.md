@@ -35,6 +35,7 @@ Instalator sprawdzi programy i zada kilka pytań: imię asystentki, jak ma się 
 Potem poprosi, żebyś napisał cokolwiek do swojego bota. Tak Cię rozpozna i od tej chwili tylko Ty możesz do niej pisać.
 Sam zainstaluje wtyczkę Telegram, utworzy katalog asystentki (`~/asystentka`) z jej „konstytucją” i pamięcią
 i włączy automaty: Sekretarz (co 10 minut), porządki pamięci (3:30) i wypominki Kontry (6:30).
+Na końcu sam poprowadzi Cię przez kroki 2–4 (logowanie Gemini i Claude, test Kontry, start). Poniżej to samo ręcznie, gdyby coś przerwało.
 Możesz go uruchamiać wiele razy, niczego nie zdubluje. Ustawienia zmienisz w `~/syntia-starter/config.env`.
 
 ## Krok 2 — podłącz drugą AI (Kontrę)
