@@ -22,7 +22,10 @@ TG = Path(os.environ.get("TELEGRAM_STATE_DIR") or Path(os.environ.get("CLAUDE_CO
 
 
 def pytaj(pytanie: str, domyslnie: str = "") -> str:
-    odp = input(f"  {pytanie}" + (f" [{domyslnie}]" if domyslnie else "") + ": ").strip()
+    try:
+        odp = input(f"  {pytanie}" + (f" [{domyslnie}]" if domyslnie else "") + ": ").strip()
+    except EOFError:
+        odp = ""
     return odp or domyslnie
 
 
@@ -51,7 +54,10 @@ def zapisz_config(imie: str, wlasciciel: str, czat: str) -> None:
 def token_bota() -> tuple:
     print("\n  Bot na Telegramie: napisz do @BotFather → /newbot → nazwa i login bota → skopiuj token.")
     while True:
-        t = getpass.getpass("  Wklej token bota (nie będzie widoczny, Enter = pomiń): ").strip()
+        try:
+            t = getpass.getpass("  Wklej token bota (nie będzie widoczny, Enter = pomiń): ").strip()
+        except EOFError:
+            t = ""
         if not t:
             return "", ""
         if not re.fullmatch(r"\d{6,12}:[A-Za-z0-9_-]{30,}", t):
