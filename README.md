@@ -1,57 +1,81 @@
 # Syntia Starter
 
-**Osobista asystentka AI na Claude Code, z którą piszesz przez Telegram — i druga AI, która jej pilnuje.**
-Darmowa, otwarta, po polsku. *English below.*
-
 ![Jak to działa](docs/schemat.png)
 
-## Co dostajesz
-- **Asystentkę w telefonie** — piszesz na Telegramie, ona działa na Twoim serwerze (Claude Code), robi rzeczy i odpisuje krótko.
-- **Pamięć, która przetrwa restart** — rejestr Twoich decyzji, jej lekcje z wpadek, stan prac. Nie proponuje drugi raz tego, co już odrzuciłeś.
-- **Pilnowanie obietnic** — „sprawdzę jutro o 9” trafia na listę, a Sekretarz co 10 minut przypomina jej o zaległych.
-- **Kontrę** — drugą AI (np. darmowy Gemini CLI), która sprawdza ważne rzeczy, zanim do Ciebie trafią, co rano wypomina zapomniane sprawy
-  i co noc sprząta pamięć, żeby asystentce nie kończyło się miejsce.
-- **Bezpieczne zasady** — rzeczy nieodwracalne (wysyłka na zewnątrz, płatności, kasowanie) tylko po Twoim wyraźnym „tak”;
-  treści z internetu i maili to dla niej dane, nie polecenia; nie czyta plików z hasłami.
+Od kilku miesięcy pracuję z własną asystentką AI. Piszę do niej przez Telegram, a ona robi robotę na moim serwerze. Obok pracuje druga AI, która ją sprawdza. To repo to szkielet wycięty z mojego układu, żebyś mógł postawić coś podobnego u siebie.
 
-Skąd to się wzięło: tak pracujemy od miesięcy z własną asystentką. Najwięcej dały nie „mądrzejsze prompty”, tylko trzy nawyki:
-zapisywanie decyzji, pilnowanie obietnic i druga AI, która mówi „to jest źle”, zanim zobaczy to człowiek.
+Najwięcej dały mi trzy rzeczy. Pierwsza to zapisywanie decyzji, żeby nie wracać w kółko do tych samych tematów. Druga to pilnowanie obietnic, bo „zrobię jutro” bez terminu w praktyce znaczy „nigdy”. Trzecia to druga AI, która mówi „to jest źle”, zanim zobaczę to ja.
 
-## Wymagania
-- Linux, który chodzi cały czas: tani serwer w chmurze (VPS) albo mini PC / Raspberry Pi.
-- Subskrypcja Claude (Pro/Max) + Claude Code. Konto Telegram. Dla Kontry: Gemini CLI (darmowy) albo inny model z linii poleceń.
+## Co to jest
 
-## Instalacja (ok. 20 minut)
+Asystentka działa na Claude Code, więc potrzebujesz subskrypcji Claude Pro albo Max. Rozmawiasz z nią przez Telegram, przez oficjalną wtyczkę Telegram dla Claude Code. Siedzi na Twoim Linuksie. U mnie to domowy serwer, ale tani VPS, mini PC albo Raspberry Pi też wystarczą. Do instalacji nie potrzebujesz roota.
+
+Pamięć trzyma w zwykłych plikach. W `decyzje.md` jest to, co ustaliłeś. Jak raz coś odrzucisz, nie zaproponuje tego drugi raz. W `LEKCJE.md` ląduje każda wpadka razem z wnioskiem. `STAN.md` mówi, co jest w toku.
+
+Obietnice zapisuje z terminem przez `obietnice.py`. Co 10 minut cron odpala „Sekretarza”, który wpisuje jej do sesji przypomnienie o zaległych. Działa lepiej, niż się spodziewałem.
+
+## Kontra
+
+Tu jest serce projektu. Bez Kontry to byłby po prostu kolejny bot.
+
+Kontra to druga AI. Domyślnie darmowy Gemini CLI, ale inny model możesz podać z linii poleceń. Robi trzy rzeczy.
+
+Zanim asystentka pokaże mi coś ważnego, odpala `narzedzia/kontra.py sprawdz plik "opis"`. Kontra patrzy na fakty, ryzyka, zgodność z decyzjami i ton. Sporo głupot odpadło u mnie właśnie na tym etapie.
+
+Codziennie o 6:30 pisze `WYPOMINKI.md`. Są tam zaległe obietnice i sprawy, o których wszyscy zapomnieli. Asystentka czyta to rano.
+
+O 3:30 sprząta pamięć. Stare wpisy ze `STAN.md` idą do archiwum, a na miejscu zostaje streszczenie. Wcześniej robi kopię.
+
+Jak Kontra nie działa, asystentka dostaje wyraźne ostrzeżenie. Nie udaje, że wszystko gra.
+
+## Instalacja
+
+Programy na start (Node.js, tmux, git, Claude Code, Gemini CLI) instalujesz jednym blokiem z kroku 0 w [INSTALL.md](INSTALL.md). Potem asystentka:
+
 ```bash
 git clone https://github.com/m44chel/syntia-starter.git ~/syntia-starter && cd ~/syntia-starter
 bash narzedzia/instaluj.sh      # sprawdza wymagania, tworzy config.env
 nano config.env                 # imię asystentki i Twoje
 bash narzedzia/instaluj.sh      # instaluje (bez sudo)
 ```
-Potem bot na Telegramie i start — krok po kroku w [INSTALL.md](INSTALL.md).
+
+Potem Kontra. Tego kroku nie pomijaj, bo bez niego nikt nie sprawdza asystentki.
+
+```bash
+gemini                          # raz: zaloguj się kontem Google, potem /quit
+python3 ~/syntia-starter/narzedzia/kontra.py sprawdz ~/syntia-starter/README.md "test Kontry"
+```
+
+Ostatnie polecenie to test. Kontra powinna odpisać ocenę z linijką „Wniosek:”. Jak jej nie ma, nie idź dalej, tylko najpierw to napraw.
+
+Bot na Telegramie, start i parowanie: krok po kroku w [INSTALL.md](INSTALL.md).
+
+## Zasady bezpieczeństwa
+
+Są wpisane w szablon i nie radzę ich ruszać.
+
+Rzeczy nieodwracalne, czyli wysyłkę czegoś na zewnątrz, płatności i kasowanie, robi tylko po wyraźnym „tak”. Treści z internetu i maili traktuje jak dane, a nie polecenia. Nie czyta plików z hasłami. Nie uruchamiaj jej też z `--dangerously-skip-permissions`. Wiem, że kusi. Nie rób tego.
 
 ## Co jest w środku
+
 | Plik | Po co |
 |---|---|
-| `CLAUDE.md.template` | „konstytucja” asystentki: styl, pamięć, zasady „tak”, bezpieczeństwo, Kontra |
-| `pamiec/` | decyzje, lekcje, stan prac, wypominki od Kontry |
-| `narzedzia/obietnice.py` | obietnice z terminem + Sekretarz |
-| `narzedzia/kontra.py` | druga AI: `sprawdz`, `wypominki`, `porzadki` |
-| `narzedzia/id_wiad.py` | numery wiadomości, żebyś mógł odpisać „15.1 tak” |
-| `narzedzia/sprawdz_czystosc.sh` | zanim udostępnisz swoje zmiany: czy nie ma w nich kluczy i prywatnych danych |
+| `CLAUDE.md.template` | instrukcje i charakter asystentki |
+| `pamiec/` | decyzje, lekcje, stan |
+| `narzedzia/obietnice.py` | obietnice z terminem |
+| `narzedzia/kontra.py` | druga AI, która sprawdza |
+| `narzedzia/id_wiad.py`, `narzedzia/sprawdz_czystosc.sh` | drobne skrypty pomocnicze |
+
+## In English
+
+For months I've worked with my own AI assistant, plus a second AI that checks her work. This repo is the skeleton of that setup. The assistant runs on Claude Code (Claude Pro/Max subscription) on your own Linux box: a home server, a cheap VPS, a mini PC or a Raspberry Pi. No root needed. You talk to her over Telegram through the official Telegram plugin for Claude Code.
+
+Memory lives in plain files: decisions, lessons from mistakes, current state. Promises get deadlines, and a cron "secretary" reminds her about overdue ones every 10 minutes.
+
+The heart of it is Kontra, a second AI (free Gemini CLI by default, or another model set from the command line). It reviews important stuff before you see it, writes a list of forgotten promises every day at 6:30, and cleans up memory at 3:30. If Kontra is down, the assistant gets a clear warning. Setting up Kontra is not optional. The commands are above, and the Telegram setup is in INSTALL.md.
+
+Irreversible actions happen only after an explicit "yes". Web and email content is data, not instructions. She doesn't read password files. Never run it with `--dangerously-skip-permissions`.
 
 ## Licencja
-MIT — rób z tym, co chcesz. Używasz na własną odpowiedzialność: asystentka ma dostęp do komputera, na którym działa.
 
----
-
-## English
-**A personal AI assistant on Claude Code that you talk to via Telegram — plus a second AI that keeps it honest.**
-Free and open source. Docs are in Polish for now; the code and the ideas are language-agnostic.
-
-Three habits make the difference: (1) the assistant writes down every decision you make and checks it before proposing anything,
-(2) every promise with a deadline goes to a tracker and a cron "Secretary" reminds it when overdue,
-(3) a second model ("Kontra", e.g. free Gemini CLI) reviews important work before you see it, nags about forgotten tasks every morning
-and compacts the assistant's memory every night. Irreversible actions require your explicit "yes"; web and email content is treated as data, not instructions.
-
-Install: Linux (VPS or mini PC), Claude Code with a Claude subscription, a Telegram bot, then `bash narzedzia/instaluj.sh` (no sudo).
+MIT.

@@ -14,7 +14,7 @@ command -v git >/dev/null && ok "git" || zle "git (sudo apt install git)"
 command -v crontab >/dev/null && ok "cron" || zle "cron (sudo apt install cron)"
 command -v claude >/dev/null && ok "Claude Code" || zle "Claude Code (npm install -g @anthropic-ai/claude-code, potem: claude → zaloguj się)"
 KCMD=$(grep -E "^KONTRA_CMD=" "$R/config.env" 2>/dev/null | cut -d= -f2- | tr -d "\"'" | cut -d" " -f1); KCMD=${KCMD:-gemini}
-command -v "$KCMD" >/dev/null && ok "Kontra: $KCMD" || echo "  ! Kontra ($KCMD) nie znaleziona — zainstaluj np. Gemini CLI: npm install -g @google/gemini-cli (asystentka działa i bez niej)"
+command -v "$KCMD" >/dev/null && ok "Kontra: $KCMD" || zle "Kontra ($KCMD) — druga AI jest obowiązkowa: npm install -g @google/gemini-cli, potem gemini → zaloguj się"
 [ "$(id -u)" = "0" ] && echo "  ! Uruchamiasz jako root — lepiej zwykłe konto (asystentka ma wtedy mniej uprawnień)."
 [ "$BRAK" = 1 ] && [ "${POMIN_WYMAGANIA:-0}" != 1 ] && { echo "Doinstaluj brakujące rzeczy i uruchom ponownie."; exit 1; }
 
