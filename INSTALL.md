@@ -40,7 +40,7 @@ Możesz go uruchamiać wiele razy, niczego nie zdubluje. Ustawienia zmienisz w `
 
 ## Krok 2 — podłącz drugą AI (Kontrę)
 ```bash
-gemini            # raz: wybierz logowanie kontem Google, zaloguj się, potem wpisz /quit
+NO_BROWSER=true gemini   # raz: „Login with Google” → link → zaloguj się → wklej kod → /quit
 python3 ~/syntia-starter/narzedzia/kontra.py sprawdz ~/syntia-starter/README.md "test Kontry"
 ```
 Kontra powinna odpisać ocenę zaczynającą się od „Wniosek:”. Jeśli widzisz „⚠ Kontra nie działa”, sprawdź,

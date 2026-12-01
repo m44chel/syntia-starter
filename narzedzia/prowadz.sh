@@ -9,10 +9,11 @@ echo; echo "${G}Krok A — druga AI (Kontra)${N}"
 if [ -s "$HOME/.gemini/oauth_creds.json" ] || [ -s "$HOME/.gemini/google_accounts.json" ]; then
   echo "  ✓ Gemini już zalogowany"
 else
-  echo "  Otworzy się Gemini. Wybierz „Login with Google”, zaloguj się w przeglądarce (link pokaże się w konsoli),"
-  echo "  a gdy zobaczysz okno czatu Gemini, wpisz /quit i Enter."
+  echo "  Otworzy się Gemini. Wybierz „Login with Google”. Pokaże link: otwórz go na komputerze/telefonie, zaloguj się,"
+  echo "  skopiuj kod z przeglądarki i wklej go w konsoli."
+  echo "  Gdy zobaczysz okno czatu Gemini, wpisz /quit i Enter."
   czekaj "Gotowy"
-  gemini </dev/tty
+  NO_BROWSER=true gemini </dev/tty
 fi
 for proba in 1 2 3; do
   echo "  Test Kontry…"
@@ -21,7 +22,7 @@ for proba in 1 2 3; do
   fi
   [ $proba = 3 ] && { echo "  Kontra dalej nie odpowiada. Dokończ resztę, a Kontrę napraw później (INSTALL.md, krok 2)."; break; }
   echo "  Kontra nie odpowiedziała — zaloguj Gemini jeszcze raz."
-  czekaj "Otwieram Gemini"; gemini </dev/tty
+  czekaj "Otwieram Gemini"; NO_BROWSER=true gemini </dev/tty
 done
 
 echo; echo "${G}Krok B — logowanie Claude${N}"

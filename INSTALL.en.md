@@ -47,7 +47,7 @@ You can run it again any time, nothing gets duplicated. Settings live in `~/synt
 
 ## Step 2 — connect the second AI (Kontra)
 ```bash
-gemini            # once: choose "Login with Google", sign in, then type /quit
+NO_BROWSER=true gemini   # once: "Login with Google" → link → sign in → paste the code → /quit
 python3 ~/syntia-starter/narzedzia/kontra.py sprawdz ~/syntia-starter/README.md "Kontra test"
 ```
 Kontra should reply with a review starting with „Wniosek:” (verdict). If you see „⚠ Kontra nie działa” (Kontra is down),
