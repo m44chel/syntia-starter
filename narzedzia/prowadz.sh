@@ -1,5 +1,5 @@
 #!/bin/bash
-# Przewodnik po ostatnich krokach: logowanie Gemini → test Kontry → logowanie Claude → start → „czy wszystko żyje?”.
+# Przewodnik po ostatnich krokach: logowanie Claude → logowanie Kontry (Antigravity) i test → start → „czy wszystko żyje?”.
 # Uruchamia go instaluj.sh na końcu (w konsoli). Możesz też sam: bash ~/syntia-starter/narzedzia/prowadz.sh
 R="$(cd "$(dirname "$0")/.." && pwd)"; export R; set -a; . "$R/config.env"; set +a
 G=$'\e[1;32m'; Y=$'\e[1;33m'; N=$'\e[0m'
@@ -30,7 +30,7 @@ cfg = Path(os.environ.get("R", "")) / "config.env"
 czat = os.environ.get("TELEGRAM_CZAT_ID", "").strip()
 m = re.search(r"^TELEGRAM_BOT_TOKEN=(.+)$", env.read_text(), re.M) if env.exists() else None
 if m and czat:
-    dane = json.dumps({"chat_id": czat, "text": "Link do zalogowania Kontry (otwórz, zaloguj się, skopiuj kod do konsoli):\n" + sys.argv[1]}).encode()
+    dane = json.dumps({"chat_id": czat, "text": "Link do logowania (otwórz, zaloguj się, skopiuj kod do konsoli):\n" + sys.argv[1]}).encode()
     try:
         urllib.request.urlopen(urllib.request.Request(f"https://api.telegram.org/bot{m.group(1).strip()}/sendMessage", data=dane,
                                headers={"Content-Type": "application/json"}), timeout=15)
@@ -39,20 +39,25 @@ if m and czat:
         pass
 PY
 }
-logowanie_agy() {
-  echo "  Kontra działa na Antigravity CLI. Zaloguj się kontem Google z subskrypcją (Google AI Pro)."
-  echo "  Zaraz pokaże się okno logowania z linkiem — wyślę Ci go też na Telegram (w konsoli linki się łamią)."
-  echo "  Otwórz link, zaloguj się, skopiuj kod i wklej go w oknie. Gdy zobaczysz czat Antigravity — wpisz /quit."
-  czekaj "Gotowy"
-  tmux kill-session -t kontra-login 2>/dev/null
-  tmux new -d -s kontra-login -x 220 -y 50 agy
-  for i in $(seq 1 30); do
-    URL=$(tmux capture-pane -p -J -t kontra-login 2>/dev/null | grep -oE 'https://[^ ]*(accounts\.google|oauth|auth)[^ ]*' | head -1)
+logowanie_w_tmux() {  # $1 nazwa, $2 katalog, $3.. polecenie — link logowania wyłapuję i wysyłam też na Telegram
+  NAZWA=$1; KAT=$2; shift 2
+  tmux kill-session -t "$NAZWA" 2>/dev/null
+  tmux new -d -s "$NAZWA" -x 250 -y 50 -c "$KAT" "$@"
+  URL=""
+  for i in $(seq 1 40); do
+    URL=$(tmux capture-pane -p -J -t "$NAZWA" 2>/dev/null | grep -oE 'https://[^ ]*(oauth|authorize|accounts\.google|login)[^ ]*' | head -1)
     [ -n "$URL" ] && break; sleep 1
   done
   [ -n "$URL" ] && { echo "  Link: $URL"; wyslij_tg "$URL"; }
-  tmux attach -t kontra-login </dev/tty
-  tmux kill-session -t kontra-login 2>/dev/null
+  tmux attach -t "$NAZWA" </dev/tty
+  tmux kill-session -t "$NAZWA" 2>/dev/null
+}
+logowanie_agy() {
+  echo "  Kontra działa na Antigravity CLI. Zaloguj się kontem Google z subskrypcją (Google AI Pro)."
+  echo "  Pokaże się okno z linkiem — wyślę Ci go też na Telegram (w konsoli linki się łamią)."
+  echo "  Otwórz link, zaloguj się, skopiuj kod i wklej go w oknie. Gdy zobaczysz czat Antigravity — wpisz /quit."
+  czekaj "Gotowy"
+  logowanie_w_tmux kontra-login "$HOME" agy
 }
 logowanie_gemini() {
   if [ "$(echo "$KONTRA_CMD" | cut -d' ' -f1)" = agy ]; then
@@ -68,7 +73,17 @@ if command -v agy >/dev/null && [ "$(echo "$KONTRA_CMD" | cut -d' ' -f1)" = gemi
   sed -i "s|^KONTRA_CMD=.*|KONTRA_CMD=\"$KONTRA_CMD\"|" "$R/config.env"
 fi
 
-echo; echo "${G}Krok A — druga AI (Kontra)${N}"
+echo; echo "${G}Krok A — logowanie Claude (główna AI)${N}"
+if [ -s "$HOME/.claude/.credentials.json" ]; then
+  echo "  ✓ Claude już zalogowany"
+else
+  echo "  Otworzy się Claude Code. Wybierz logowanie kontem Claude (subskrypcja Pro/Max). Link wyślę Ci też na Telegram."
+  echo "  Otwórz go, zaloguj się, wklej kod w oknie. Gdy zapyta, czy ufasz katalogowi — „Yes”. Potem wpisz /exit i Enter."
+  czekaj "Gotowy"
+  logowanie_w_tmux claude-login "$ASYSTENTKA_DOM" claude
+fi
+
+echo; echo "${G}Krok B — druga AI (Kontra)${N}"
 if [ -s "$HOME/.gemini/oauth_creds.json" ] || { [ -s "$HOME/.gemini/.env" ] && [ "$(echo "$KONTRA_CMD" | cut -d' ' -f1)" = gemini ]; }; then
   echo "  ✓ Kontra już zalogowana"
   [ -s "$HOME/.gemini/.env" ] && [ ! -s "$HOME/.gemini/oauth_creds.json" ] && ustaw_typ
@@ -84,16 +99,6 @@ for proba in 1 2 3; do
   echo "  Kontra nie odpowiedziała — zalogujmy ją jeszcze raz."
   logowanie_gemini
 done
-
-echo; echo "${G}Krok B — logowanie Claude${N}"
-if [ -s "$HOME/.claude/.credentials.json" ]; then
-  echo "  ✓ Claude już zalogowany"
-else
-  echo "  Otworzy się Claude Code. Wybierz logowanie kontem Claude (subskrypcja), otwórz link, wklej kod."
-  echo "  Gdy zapyta, czy ufasz katalogowi — „Yes”. Potem wpisz /exit i Enter."
-  czekaj "Gotowy"
-  (cd "$ASYSTENTKA_DOM" && claude </dev/tty)
-fi
 
 echo; echo "${G}Krok C — start${N}"
 bash "$R/narzedzia/start.sh"

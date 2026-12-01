@@ -39,7 +39,7 @@ git clone https://github.com/m44chel/syntia-starter.git ~/syntia-starter && cd ~
 bash narzedzia/instaluj.sh      # zapyta o imiona i token bota, sparuje Cię z botem, zainstaluje wtyczkę
 ```
 
-Dalej instalator prowadzi sam: loguje Cię kontem Google z Pro do Antigravity (to Kontra, tego nie pomijaj, bo bez niej nikt nie sprawdza asystentki), od razu robi test Kontry, loguje do Claude i startuje asystentkę. Wszędzie to samo: link, logujesz się w przeglądarce, wklejasz kod.
+Dalej instalator prowadzi sam: loguje Cię do Claude, potem kontem Google z Pro do Antigravity (to Kontra, tego nie pomijaj, bo bez niej nikt nie sprawdza asystentki), robi test Kontry i startuje asystentkę. Wszędzie to samo: link, logujesz się w przeglądarce, wklejasz kod.
 
 W każdej chwili sprawdzisz, czy wszystko żyje: `python3 ~/syntia-starter/narzedzia/stan.py`. Szczegóły w [INSTALL.md](INSTALL.md).
 
