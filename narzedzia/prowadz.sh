@@ -39,18 +39,41 @@ if m and czat:
         pass
 PY
 }
-logowanie_w_tmux() {  # $1 nazwa, $2 katalog, $3.. polecenie — link logowania wyłapuję i wysyłam też na Telegram
+wytnij_link() {  # pełny link z ekranu okna (TUI łamie go na kilka linijek z ramką) — skleja kolejne linijki
+  python3 -c '
+import re, sys
+linie = sys.stdin.read().split("\n")
+for i, l in enumerate(linie):
+    m = re.search(r"https://\S*(oauth|authorize|accounts\.google|claude\.ai|console\.anthropic)\S*", l)
+    if not m:
+        continue
+    url = l[m.start():].strip().split()[0]
+    for n in linie[i + 1:]:
+        n = n.strip().strip("│|").strip()
+        if n and re.fullmatch(r"[A-Za-z0-9%&=._~:/?+#\-]+", n):
+            url += n
+        else:
+            break
+    print(url)
+    break
+'
+}
+logowanie_w_tmux() {  # $1 nazwa, $2 katalog, $3.. polecenie — link logowania wyłapuję (także po wyborze w menu) i wysyłam na Telegram
   NAZWA=$1; KAT=$2; shift 2
   tmux kill-session -t "$NAZWA" 2>/dev/null
   tmux new -d -s "$NAZWA" -x 250 -y 50 -c "$KAT" "$@"
-  URL=""
-  for i in $(seq 1 40); do
-    URL=$(tmux capture-pane -p -J -t "$NAZWA" 2>/dev/null | grep -oE 'https://[^ ]*(oauth|authorize|accounts\.google|login)[^ ]*' | head -1)
-    [ -n "$URL" ] && break; sleep 1
-  done
-  [ -n "$URL" ] && { echo "  Link: $URL"; wyslij_tg "$URL"; }
+  (
+    for i in $(seq 1 600); do
+      tmux has-session -t "$NAZWA" 2>/dev/null || exit 0
+      URL=$(tmux capture-pane -p -J -t "$NAZWA" 2>/dev/null | wytnij_link)
+      if [ -n "$URL" ]; then wyslij_tg "$URL" >/dev/null; exit 0; fi
+      sleep 1
+    done
+  ) &
+  OBSERWATOR=$!
   # po „su - użytkownik” terminal należy do roota i tmux odmawia („can't use /dev/tty”) — script daje własny terminal
   tmux attach -t "$NAZWA" 2>/dev/null || script -qc "tmux attach -t $NAZWA" /dev/null
+  kill "$OBSERWATOR" 2>/dev/null
   tmux kill-session -t "$NAZWA" 2>/dev/null
 }
 logowanie_agy() {
