@@ -1,6 +1,6 @@
 # Installing Syntia Starter (about 15 minutes)
 
-When you're done you'll have two AIs: an assistant (Claude Code) you chat with on Telegram, and Kontra (Gemini),
+When you're done you'll have two AIs: an assistant (Claude Code) you chat with on Telegram, and Kontra (Gemini via the Antigravity CLI),
 which reviews her work, reminds her about forgotten tasks every morning and tidies her memory every night.
 Without Kontra it's just another bot, so don't skip its login.
 
@@ -24,11 +24,12 @@ curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
 npm config set prefix ~/.local
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
-npm install -g @anthropic-ai/claude-code @google/gemini-cli bun
+npm install -g @anthropic-ai/claude-code bun
+curl -fsSL https://antigravity.google/cli/install.sh | bash
 ```
-Node.js 22 comes from NodeSource because the distro version is often too old for Gemini. With `prefix ~/.local`
+Node.js 22 comes from NodeSource because the distro version is often too old. With `prefix ~/.local`
 npm installs into your account, no sudo. `npm warn deprecated` lines are normal. Check at the end:
-`claude --version` and `gemini --version` (both print a version number).
+`claude --version` and `agy --version` (both print a version number).
 
 ## Step 1 — download and install
 Prepare a bot first: in Telegram message **@BotFather** → `/newbot` → pick a name and username → copy the token.
@@ -45,9 +46,8 @@ and sets up the scheduled jobs: the Secretary (every 10 minutes), memory cleanup
 You can run it again any time, nothing gets duplicated. Settings live in `~/syntia-starter/config.env`.
 
 Then the installer walks you through the rest:
-1. **Kontra (second AI):** opens Gemini → choose "Login with Google" → open the link → sign in → paste the code → `/quit`.
-   It tests Kontra right away. A free Google account is enough to try it (lighter model, about 1000 requests a day);
-   a paid one (Google AI Pro) gives a stronger reviewer, higher limits, and Google doesn't train on your texts.
+1. **Kontra (second AI):** opens the Antigravity CLI → sign in with your Google account with a subscription (Google AI Pro): link (also sent to you on Telegram) → sign in → paste the code → `/quit`.
+   It tests Kontra right away. No Google subscription? Set `KONTRA_CMD="gemini -p"` in `config.env` (Gemini CLI with a free AI Studio API key) — the installer will ask for the key.
 2. **Claude:** opens Claude Code → log in with your Claude account → link → code → "Yes" (trust the folder) → `/exit`.
 3. **Start:** starts the assistant and runs the health check. Done — message her on Telegram.
 
@@ -79,11 +79,11 @@ Try: "remember I don't work on Fridays" and "remind me tomorrow at 9 about the i
 
 **A. Kontra (second AI)**
 ```bash
-NO_BROWSER=true gemini   # once: "Login with Google" → link → sign in → paste the code → /quit
+agy      # once: link → sign in with your Google AI Pro account → paste the code → /quit
 python3 ~/syntia-starter/narzedzia/kontra.py sprawdz ~/syntia-starter/README.md "Kontra test"
 ```
 Kontra should reply with a review starting with „Wniosek:” (verdict). If you see „⚠ Kontra nie działa” (Kontra is down),
-check that `gemini` is logged in. Don't continue until this test passes.
+check that `agy` is logged in. Don't continue until this test passes.
 
 A free Google account is enough to try it (lighter model, about 1000 requests a day). A paid one (Google AI Pro) gives
 a stronger reviewer, higher limits, and Google doesn't train on your texts. Want another model? Put a command that takes

@@ -62,11 +62,11 @@ def sprawdz() -> None:
     wyp = pam / "WYPOMINKI.md"
     tekst = wyp.read_text(encoding="utf-8") if wyp.exists() else ""
     if "NIE działała" in tekst:
-        punkt(False, "ostatnie wypominki Kontry", "Kontra nie odpowiedziała w nocy — sprawdź logowanie: gemini")
+        punkt(False, "ostatnie wypominki Kontry", "Kontra nie odpowiedziała w nocy — zaloguj ją ponownie: bash ~/syntia-starter/narzedzia/prowadz.sh")
     else:
         punkt(True, "wypominki Kontry bez błędów" + ("" if "(" in tekst.split("\n")[0] else " (jeszcze nie było pierwszych)"))
 
-    kcmd = shlex.split(U.get("KONTRA_CMD") or "gemini -p")
+    kcmd = shlex.split(U.get("KONTRA_CMD") or "agy -p")
     if "--kontra" in sys.argv:
         try:
             r = subprocess.run(kcmd + ["Odpowiedz jednym słowem: OK"], capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL)
@@ -76,7 +76,7 @@ def sprawdz() -> None:
         punkt(ok, "Kontra odpowiada", f"zaloguj: {kcmd[0]}")
     else:
         from shutil import which
-        punkt(bool(which(kcmd[0])), f"Kontra zainstalowana ({kcmd[0]}); test na żywo: stan.py --kontra", f"npm install -g @google/gemini-cli")
+        punkt(bool(which(kcmd[0])), f"Kontra zainstalowana ({kcmd[0]}); test na żywo: stan.py --kontra", "curl -fsSL https://antigravity.google/cli/install.sh | bash")
 
 
 if __name__ == "__main__":

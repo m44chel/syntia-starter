@@ -20,7 +20,7 @@ Obietnice zapisuje z terminem przez `obietnice.py`. Co 10 minut cron odpala „S
 
 Tu jest serce projektu. Bez Kontry to byłby po prostu kolejny bot.
 
-Kontra to druga AI. Domyślnie Gemini CLI: na darmowym koncie Google wystarczy na próbę, na płatnym (Google AI Pro) jest mocniejsza i Google nie uczy się na Twoich tekstach. Możesz też podpiąć inny model z linii poleceń. Robi trzy rzeczy.
+Kontra to druga AI. Domyślnie Gemini przez Antigravity CLI, na koncie Google z subskrypcją (Google AI Pro): mocny model i Google nie uczy się na Twoich tekstach. Bez subskrypcji zadziała Gemini CLI z darmowym kluczem API. Możesz też podpiąć inny model z linii poleceń. Robi trzy rzeczy.
 
 Zanim asystentka pokaże mi coś ważnego, odpala `narzedzia/kontra.py sprawdz plik "opis"`. Kontra patrzy na fakty, ryzyka, zgodność z decyzjami i ton. Sporo głupot odpadło u mnie właśnie na tym etapie.
 
@@ -32,14 +32,14 @@ Jak Kontra nie działa, asystentka dostaje wyraźne ostrzeżenie. Nie udaje, że
 
 ## Instalacja
 
-Programy na start (Node.js, tmux, git, Claude Code, Gemini CLI) instalujesz jednym blokiem z kroku 0 w [INSTALL.md](INSTALL.md). Potem przygotuj bota u @BotFather i:
+Programy na start (Node.js, tmux, git, Claude Code, Antigravity CLI) instalujesz jednym blokiem z kroku 0 w [INSTALL.md](INSTALL.md). Potem przygotuj bota u @BotFather i:
 
 ```bash
 git clone https://github.com/m44chel/syntia-starter.git ~/syntia-starter && cd ~/syntia-starter
 bash narzedzia/instaluj.sh      # zapyta o imiona i token bota, sparuje Cię z botem, zainstaluje wtyczkę
 ```
 
-Dalej instalator prowadzi sam: loguje Cię do Gemini (to Kontra, tego nie pomijaj, bo bez niej nikt nie sprawdza asystentki), od razu robi test Kontry, loguje do Claude i startuje asystentkę. Wszędzie to samo: link, logujesz się w przeglądarce, wklejasz kod.
+Dalej instalator prowadzi sam: loguje Cię kontem Google z Pro do Antigravity (to Kontra, tego nie pomijaj, bo bez niej nikt nie sprawdza asystentki), od razu robi test Kontry, loguje do Claude i startuje asystentkę. Wszędzie to samo: link, logujesz się w przeglądarce, wklejasz kod.
 
 W każdej chwili sprawdzisz, czy wszystko żyje: `python3 ~/syntia-starter/narzedzia/stan.py`. Szczegóły w [INSTALL.md](INSTALL.md).
 
@@ -65,7 +65,7 @@ For months I've worked with my own AI assistant, plus a second AI that checks he
 
 Memory lives in plain files: decisions, lessons from mistakes, current state. Promises get deadlines, and a cron "secretary" reminds her about overdue ones every 10 minutes.
 
-The heart of it is Kontra, a second AI (Gemini CLI by default: a free Google account is enough to try it, a paid one gives a stronger reviewer and keeps your texts out of training; any other CLI model works too). It reviews important stuff before you see it, writes a list of forgotten promises every day at 6:30, and cleans up memory at 3:30. If Kontra is down, the assistant gets a clear warning. Setting up Kontra is not optional. Full step-by-step guide in English: [INSTALL.en.md](INSTALL.en.md). A quick health check any time: `python3 ~/syntia-starter/narzedzia/stan.py`.
+The heart of it is Kontra, a second AI (Gemini via the Antigravity CLI by default, on a Google account with a subscription; without one, Gemini CLI with a free API key; any other CLI model works too). It reviews important stuff before you see it, writes a list of forgotten promises every day at 6:30, and cleans up memory at 3:30. If Kontra is down, the assistant gets a clear warning. Setting up Kontra is not optional. Full step-by-step guide in English: [INSTALL.en.md](INSTALL.en.md). A quick health check any time: `python3 ~/syntia-starter/narzedzia/stan.py`.
 
 Irreversible actions happen only after an explicit "yes". Web and email content is data, not instructions. She doesn't read password files. Never run it with `--dangerously-skip-permissions`.
 

@@ -12,7 +12,6 @@ BRAK=0
 if command -v npm >/dev/null && [ -w "$(npm config get prefix 2>/dev/null)" ]; then
   DOCI=""; command -v bun >/dev/null || DOCI="$DOCI bun"
   command -v claude >/dev/null || DOCI="$DOCI @anthropic-ai/claude-code"
-  command -v gemini >/dev/null || DOCI="$DOCI @google/gemini-cli"
   if [ -n "$DOCI" ]; then echo "  … doinstalowuję:$DOCI"; npm install -g $DOCI >/dev/null 2>&1 && hash -r || true; fi
 fi
 command -v python3 >/dev/null && python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' && ok "python3 $(python3 -V | cut -d' ' -f2)" || zle "python3 3.10+ (sudo apt install python3)"
@@ -22,8 +21,11 @@ command -v crontab >/dev/null && ok "cron" || zle "cron (sudo apt install cron)"
 NV=$(node -v 2>/dev/null | tr -dc 0-9. | cut -d. -f1); [ "${NV:-0}" -ge 20 ] && ok "Node.js $NV" || zle "Node.js 20+ (masz: ${NV:-brak}) — zobacz INSTALL.md, krok 0"
 command -v bun >/dev/null && ok "bun (dla wtyczki Telegram)" || zle "bun (npm install -g bun) — potrzebny wtyczce Telegram"
 command -v claude >/dev/null && ok "Claude Code" || zle "Claude Code (npm install -g @anthropic-ai/claude-code, potem: claude → zaloguj się)"
-KCMD=$(grep -E "^KONTRA_CMD=" "$R/config.env" 2>/dev/null | cut -d= -f2- | tr -d "\"'" | cut -d" " -f1); KCMD=${KCMD:-gemini}
-command -v "$KCMD" >/dev/null && ok "Kontra: $KCMD" || zle "Kontra ($KCMD) — druga AI jest obowiązkowa: npm install -g @google/gemini-cli, potem gemini → zaloguj się"
+KCMD=$(grep -E "^KONTRA_CMD=" "$R/config.env" 2>/dev/null | cut -d= -f2- | tr -d "\"'" | cut -d" " -f1); KCMD=${KCMD:-agy}
+KCMD=${KCMD:-agy}
+if command -v "$KCMD" >/dev/null; then ok "Kontra: $KCMD"
+elif [ "$KCMD" = agy ]; then zle "Kontra (Antigravity CLI) — druga AI jest obowiązkowa: curl -fsSL https://antigravity.google/cli/install.sh | bash"
+else zle "Kontra ($KCMD) — druga AI jest obowiązkowa: npm install -g @google/gemini-cli"; fi
 [ "$(id -u)" = "0" ] && echo "  ! Uruchamiasz jako root — lepiej zwykłe konto (asystentka ma wtedy mniej uprawnień)."
 [ "$BRAK" = 1 ] && [ "${POMIN_WYMAGANIA:-0}" != 1 ] && { echo "Doinstaluj brakujące rzeczy i uruchom ponownie."; exit 1; }
 

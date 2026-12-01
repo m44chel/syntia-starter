@@ -1,7 +1,7 @@
 #!/bin/bash
 # Przewodnik po ostatnich krokach: logowanie Gemini → test Kontry → logowanie Claude → start → „czy wszystko żyje?”.
 # Uruchamia go instaluj.sh na końcu (w konsoli). Możesz też sam: bash ~/syntia-starter/narzedzia/prowadz.sh
-R="$(cd "$(dirname "$0")/.." && pwd)"; set -a; . "$R/config.env"; set +a
+R="$(cd "$(dirname "$0")/.." && pwd)"; export R; set -a; . "$R/config.env"; set +a
 G=$'\e[1;32m'; Y=$'\e[1;33m'; N=$'\e[0m'
 czekaj() { read -r -p "  ${Y}$1 — naciśnij Enter${N} " _ </dev/tty; }
 
@@ -21,22 +21,56 @@ klucz_gemini() {
   ustaw_typ
   echo "  ✓ klucz zapisany w ~/.gemini/.env (tylko dla Ciebie)"
 }
+wyslij_tg() {  # link logowania także na Telegram (konsola Proxmoxa/SSH potrafi łamać długie linki)
+  python3 - "$1" <<'PY'
+import json, os, re, sys, urllib.request
+from pathlib import Path
+env = Path.home() / ".claude/channels/telegram/.env"
+cfg = Path(os.environ.get("R", "")) / "config.env"
+czat = os.environ.get("TELEGRAM_CZAT_ID", "").strip()
+m = re.search(r"^TELEGRAM_BOT_TOKEN=(.+)$", env.read_text(), re.M) if env.exists() else None
+if m and czat:
+    dane = json.dumps({"chat_id": czat, "text": "Link do zalogowania Kontry (otwórz, zaloguj się, skopiuj kod do konsoli):\n" + sys.argv[1]}).encode()
+    try:
+        urllib.request.urlopen(urllib.request.Request(f"https://api.telegram.org/bot{m.group(1).strip()}/sendMessage", data=dane,
+                               headers={"Content-Type": "application/json"}), timeout=15)
+        print("  ✓ link wysłałam Ci też na Telegram")
+    except OSError:
+        pass
+PY
+}
+logowanie_agy() {
+  echo "  Kontra działa na Antigravity CLI. Zaloguj się kontem Google z subskrypcją (Google AI Pro)."
+  echo "  Zaraz pokaże się okno logowania z linkiem — wyślę Ci go też na Telegram (w konsoli linki się łamią)."
+  echo "  Otwórz link, zaloguj się, skopiuj kod i wklej go w oknie. Gdy zobaczysz czat Antigravity — wpisz /quit."
+  czekaj "Gotowy"
+  tmux kill-session -t kontra-login 2>/dev/null
+  tmux new -d -s kontra-login -x 220 -y 50 agy
+  for i in $(seq 1 30); do
+    URL=$(tmux capture-pane -p -J -t kontra-login 2>/dev/null | grep -oE 'https://[^ ]*(accounts\.google|oauth|auth)[^ ]*' | head -1)
+    [ -n "$URL" ] && break; sleep 1
+  done
+  [ -n "$URL" ] && { echo "  Link: $URL"; wyslij_tg "$URL"; }
+  tmux attach -t kontra-login </dev/tty
+  tmux kill-session -t kontra-login 2>/dev/null
+}
 logowanie_gemini() {
-  echo "  Jak podłączyć Gemini?"
-  echo "    1) klucz API z Google AI Studio — polecane na serwerze, 1 minuta"
-  echo "    2) logowanie kontem Google (link + kod) — gdy masz płatny Google AI Pro"
-  read -r -p "  Wybierz 1 albo 2 [1]: " W </dev/tty
-  if [ "${W:-1}" = 2 ]; then
-    echo "  Wybierz „Login with Google”, otwórz link, zaloguj się, wklej kod. Gdy zobaczysz czat Gemini — /quit."
-    czekaj "Gotowy"; NO_BROWSER=true GEMINI_CLI_NO_RELAUNCH=true gemini </dev/tty
+  if [ "$(echo "$KONTRA_CMD" | cut -d' ' -f1)" = agy ]; then
+    logowanie_agy
   else
     klucz_gemini
   fi
 }
 
+# starsza konfiguracja (gemini -p bez klucza) → Antigravity, jeśli jest zainstalowany
+if command -v agy >/dev/null && [ "$(echo "$KONTRA_CMD" | cut -d' ' -f1)" = gemini ] && [ ! -s "$HOME/.gemini/.env" ]; then
+  KONTRA_CMD="agy --sandbox --output-format text --disable-slash-commands --print-timeout 300s -p"
+  sed -i "s|^KONTRA_CMD=.*|KONTRA_CMD=\"$KONTRA_CMD\"|" "$R/config.env"
+fi
+
 echo; echo "${G}Krok A — druga AI (Kontra)${N}"
-if [ -s "$HOME/.gemini/oauth_creds.json" ] || [ -s "$HOME/.gemini/.env" ]; then
-  echo "  ✓ Gemini już podłączony"
+if [ -s "$HOME/.gemini/oauth_creds.json" ] || { [ -s "$HOME/.gemini/.env" ] && [ "$(echo "$KONTRA_CMD" | cut -d' ' -f1)" = gemini ]; }; then
+  echo "  ✓ Kontra już zalogowana"
   [ -s "$HOME/.gemini/.env" ] && [ ! -s "$HOME/.gemini/oauth_creds.json" ] && ustaw_typ
 else
   logowanie_gemini
@@ -47,7 +81,7 @@ for proba in 1 2 3; do
     echo "  ${G}✓ Kontra działa${N}"; break
   fi
   [ $proba = 3 ] && { echo "  Kontra dalej nie odpowiada. Dokończ resztę, a Kontrę napraw później (INSTALL.md, krok 2)."; break; }
-  echo "  Kontra nie odpowiedziała — podłączmy Gemini jeszcze raz."
+  echo "  Kontra nie odpowiedziała — zalogujmy ją jeszcze raz."
   logowanie_gemini
 done
 
