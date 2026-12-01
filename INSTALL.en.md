@@ -2,7 +2,7 @@
 
 When you're done you'll have two AIs: an assistant (Claude Code) you chat with on Telegram, and Kontra (Gemini),
 which reviews her work, reminds her about forgotten tasks every morning and tidies her memory every night.
-Without Kontra it's just another bot, so don't skip step 2.
+Without Kontra it's just another bot, so don't skip its login.
 
 The assistant talks and writes notes in Polish by default. To switch her to English, tell her so in your first message
 and ask her to note it in `pamiec/decyzje.md` (her decisions file). Folder and file names stay Polish:
@@ -42,33 +42,16 @@ The installer checks your software and asks a few questions (in Polish): the ass
 Then it asks you to send any message to your bot. That's how it recognizes you, and from then on only you can talk to her.
 It installs the Telegram plugin, creates the assistant's folder (`~/asystentka`) with her rules (`CLAUDE.md`) and memory,
 and sets up the scheduled jobs: the Secretary (every 10 minutes), memory cleanup (3:30) and Kontra's reminders (6:30).
-At the end it walks you through steps 2–4 itself (Gemini and Claude login, Kontra test, start). Below is the same by hand, in case something interrupts it.
 You can run it again any time, nothing gets duplicated. Settings live in `~/syntia-starter/config.env`.
 
-## Step 2 — connect the second AI (Kontra)
-```bash
-NO_BROWSER=true gemini   # once: "Login with Google" → link → sign in → paste the code → /quit
-python3 ~/syntia-starter/narzedzia/kontra.py sprawdz ~/syntia-starter/README.md "Kontra test"
-```
-Kontra should reply with a review starting with „Wniosek:” (verdict). If you see „⚠ Kontra nie działa” (Kontra is down),
-check that `gemini` is logged in. Don't continue until this test passes.
+Then the installer walks you through the rest:
+1. **Kontra (second AI):** opens Gemini → choose "Login with Google" → open the link → sign in → paste the code → `/quit`.
+   It tests Kontra right away. A free Google account is enough to try it (lighter model, about 1000 requests a day);
+   a paid one (Google AI Pro) gives a stronger reviewer, higher limits, and Google doesn't train on your texts.
+2. **Claude:** opens Claude Code → log in with your Claude account → link → code → "Yes" (trust the folder) → `/exit`.
+3. **Start:** starts the assistant and runs the health check. Done — message her on Telegram.
 
-A free Google account is enough to try it (lighter model, about 1000 requests a day). A paid one (Google AI Pro) gives
-a stronger reviewer, higher limits, and Google doesn't train on your texts. Want another model? Put a command that takes
-the text as its last argument into `KONTRA_CMD` in `config.env`.
-
-## Step 3 — log in to Claude (once)
-```bash
-cd ~/asystentka && claude
-```
-It shows a link: open it, log in with your Claude account, paste the code. Trust the folder, then type `/exit`.
-
-## Step 4 — start
-```bash
-bash ~/syntia-starter/narzedzia/start.sh
-```
-Done. Message her on Telegram. She runs in the background (tmux): peek with `tmux attach -t asystentka`,
-detach with `Ctrl+B`, then `D`.
+She runs in the background (tmux): peek with `tmux attach -t asystentka`, detach with `Ctrl+B`, then `D`.
 
 ## Is everything alive?
 ```bash
@@ -91,6 +74,36 @@ Try: "remember I don't work on Fridays" and "remind me tomorrow at 9 about the i
 - The bot doesn't answer: `tmux attach -t asystentka` and see if Claude is waiting for something (a permission, a login).
 - Pairing didn't work in step 1: message the bot, you'll get a code, then in `tmux attach -t asystentka` type `/telegram:access pair <code>`.
 - The plugin didn't install: in Claude Code type `/plugin install telegram@claude-plugins-official`.
+
+<details><summary>By hand, if the installer gets interrupted</summary>
+
+**A. Kontra (second AI)**
+```bash
+NO_BROWSER=true gemini   # once: "Login with Google" → link → sign in → paste the code → /quit
+python3 ~/syntia-starter/narzedzia/kontra.py sprawdz ~/syntia-starter/README.md "Kontra test"
+```
+Kontra should reply with a review starting with „Wniosek:” (verdict). If you see „⚠ Kontra nie działa” (Kontra is down),
+check that `gemini` is logged in. Don't continue until this test passes.
+
+A free Google account is enough to try it (lighter model, about 1000 requests a day). A paid one (Google AI Pro) gives
+a stronger reviewer, higher limits, and Google doesn't train on your texts. Want another model? Put a command that takes
+the text as its last argument into `KONTRA_CMD` in `config.env`.
+
+**B. Claude login**
+```bash
+cd ~/asystentka && claude
+```
+It shows a link: open it, log in with your Claude account, paste the code. Trust the folder, then type `/exit`.
+
+**C. Start**
+```bash
+bash ~/syntia-starter/narzedzia/start.sh
+```
+Done. Message her on Telegram. She runs in the background (tmux): peek with `tmux attach -t asystentka`,
+detach with `Ctrl+B`, then `D`.
+
+The same is done by: `bash ~/syntia-starter/narzedzia/prowadz.sh`
+</details>
 
 ## Security
 - The assistant has access to the machine she runs on. Don't give her passwords or accounts she doesn't need.

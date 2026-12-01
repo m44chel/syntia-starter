@@ -1,7 +1,7 @@
 # Instalacja Syntia Starter (ok. 15 minut)
 
 Po instalacji masz dwie AI: asystentkę (Claude Code), z którą piszesz na Telegramie, i Kontrę (Gemini),
-która ją sprawdza, rano wypomina zaległe sprawy i w nocy sprząta jej pamięć. Bez Kontry to zwykły bot, więc nie pomijaj kroku 2.
+która ją sprawdza, rano wypomina zaległe sprawy i w nocy sprząta jej pamięć. Bez Kontry to zwykły bot, więc nie pomijaj jej logowania.
 
 ## Czego potrzebujesz
 - Linuksa, który chodzi cały czas: **domowy serwer, tani VPS (15–25 zł/mies.), mini PC albo Raspberry Pi**.
@@ -35,33 +35,16 @@ Instalator sprawdzi programy i zada kilka pytań: imię asystentki, jak ma się 
 Potem poprosi, żebyś napisał cokolwiek do swojego bota. Tak Cię rozpozna i od tej chwili tylko Ty możesz do niej pisać.
 Sam zainstaluje wtyczkę Telegram, utworzy katalog asystentki (`~/asystentka`) z jej „konstytucją” i pamięcią
 i włączy automaty: Sekretarz (co 10 minut), porządki pamięci (3:30) i wypominki Kontry (6:30).
-Na końcu sam poprowadzi Cię przez kroki 2–4 (logowanie Gemini i Claude, test Kontry, start). Poniżej to samo ręcznie, gdyby coś przerwało.
 Możesz go uruchamiać wiele razy, niczego nie zdubluje. Ustawienia zmienisz w `~/syntia-starter/config.env`.
 
-## Krok 2 — podłącz drugą AI (Kontrę)
-```bash
-NO_BROWSER=true gemini   # raz: „Login with Google” → link → zaloguj się → wklej kod → /quit
-python3 ~/syntia-starter/narzedzia/kontra.py sprawdz ~/syntia-starter/README.md "test Kontry"
-```
-Kontra powinna odpisać ocenę zaczynającą się od „Wniosek:”. Jeśli widzisz „⚠ Kontra nie działa”, sprawdź,
-czy `gemini` jest zalogowany. Nie idź dalej, dopóki test nie przejdzie.
+Dalej instalator prowadzi Cię sam, krok po kroku:
+1. **Kontra (druga AI):** otwiera Gemini → wybierasz „Login with Google” → otwierasz link → logujesz się → wklejasz kod → `/quit`.
+   Od razu robi test Kontry. Darmowe konto Google wystarczy na próbę (słabszy model, ok. 1000 zapytań dziennie);
+   płatne (Google AI Pro) daje mocniejszą Kontrę, wyższe limity i Google nie uczy się na Twoich tekstach.
+2. **Claude:** otwiera Claude Code → logowanie kontem Claude → link → kod → „Yes” (zaufanie katalogu) → `/exit`.
+3. **Start:** uruchamia asystentkę i pokazuje „czy wszystko żyje?”. Gotowe — napisz do niej na Telegramie.
 
-Darmowe konto Google wystarczy na próbę (słabszy model, ok. 1000 zapytań dziennie). Płatne (Google AI Pro) daje
-mocniejszą Kontrę, wyższe limity i Google nie uczy się na Twoich tekstach. Chcesz inny model? Wpisz w `config.env`
-w `KONTRA_CMD` polecenie, które przyjmuje treść jako ostatni argument.
-
-## Krok 3 — zaloguj Claude (raz)
-```bash
-cd ~/asystentka && claude
-```
-Pokaże link: otwórz go, zaloguj się kontem Claude, wklej kod. Zgódź się na zaufanie katalogu, potem wpisz `/exit`.
-
-## Krok 4 — start
-```bash
-bash ~/syntia-starter/narzedzia/start.sh
-```
-Gotowe. Napisz do niej na Telegramie. Asystentka działa w tle (tmux): podejrzysz ją przez `tmux attach -t asystentka`,
-odłączysz się `Ctrl+B`, potem `D`.
+Asystentka działa w tle (tmux): podejrzysz ją przez `tmux attach -t asystentka`, odłączysz się `Ctrl+B`, potem `D`.
 
 ## Czy wszystko żyje?
 ```bash
@@ -84,6 +67,36 @@ Sprawdź, czy działa: napisz „zapamiętaj, że w piątki nie pracuję” i �
 - Bot nie odpisuje: `tmux attach -t asystentka` i zobacz, czy Claude o coś nie pyta (zgoda na polecenie, logowanie).
 - Nie sparowało się w kroku 1: napisz do bota, dostaniesz kod, potem w `tmux attach -t asystentka` wpisz `/telegram:access pair <kod>`.
 - Wtyczka się nie zainstalowała: w Claude Code wpisz `/plugin install telegram@claude-plugins-official`.
+
+<details><summary>Ręcznie, gdyby instalator coś przerwał</summary>
+
+**A. Kontra (druga AI)**
+```bash
+NO_BROWSER=true gemini   # raz: „Login with Google” → link → zaloguj się → wklej kod → /quit
+python3 ~/syntia-starter/narzedzia/kontra.py sprawdz ~/syntia-starter/README.md "test Kontry"
+```
+Kontra powinna odpisać ocenę zaczynającą się od „Wniosek:”. Jeśli widzisz „⚠ Kontra nie działa”, sprawdź,
+czy `gemini` jest zalogowany. Nie idź dalej, dopóki test nie przejdzie.
+
+Darmowe konto Google wystarczy na próbę (słabszy model, ok. 1000 zapytań dziennie). Płatne (Google AI Pro) daje
+mocniejszą Kontrę, wyższe limity i Google nie uczy się na Twoich tekstach. Chcesz inny model? Wpisz w `config.env`
+w `KONTRA_CMD` polecenie, które przyjmuje treść jako ostatni argument.
+
+**B. Logowanie Claude**
+```bash
+cd ~/asystentka && claude
+```
+Pokaże link: otwórz go, zaloguj się kontem Claude, wklej kod. Zgódź się na zaufanie katalogu, potem wpisz `/exit`.
+
+**C. Start**
+```bash
+bash ~/syntia-starter/narzedzia/start.sh
+```
+Gotowe. Napisz do niej na Telegramie. Asystentka działa w tle (tmux): podejrzysz ją przez `tmux attach -t asystentka`,
+odłączysz się `Ctrl+B`, potem `D`.
+
+To samo zrobi też: `bash ~/syntia-starter/narzedzia/prowadz.sh`
+</details>
 
 ## Bezpieczeństwo
 - Asystentka ma dostęp do komputera, na którym działa. Nie dawaj jej haseł ani dostępu do kont, których nie potrzebuje.

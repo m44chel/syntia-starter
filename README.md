@@ -39,18 +39,9 @@ git clone https://github.com/m44chel/syntia-starter.git ~/syntia-starter && cd ~
 bash narzedzia/instaluj.sh      # zapyta o imiona i token bota, sparuje Cię z botem, zainstaluje wtyczkę
 ```
 
-Potem Kontra. Tego kroku nie pomijaj, bo bez niego nikt nie sprawdza asystentki.
+Dalej instalator prowadzi sam: loguje Cię do Gemini (to Kontra, tego nie pomijaj, bo bez niej nikt nie sprawdza asystentki), od razu robi test Kontry, loguje do Claude i startuje asystentkę. Wszędzie to samo: link, logujesz się w przeglądarce, wklejasz kod.
 
-```bash
-gemini                          # raz: zaloguj się kontem Google, potem /quit
-python3 ~/syntia-starter/narzedzia/kontra.py sprawdz ~/syntia-starter/README.md "test Kontry"
-```
-
-Ostatnie polecenie to test. Kontra powinna odpisać ocenę z linijką „Wniosek:”. Jak jej nie ma, nie idź dalej, tylko najpierw to napraw.
-
-W każdej chwili sprawdzisz, czy wszystko żyje: `python3 ~/syntia-starter/narzedzia/stan.py`.
-
-Na koniec raz zaloguj Claude (`cd ~/asystentka && claude`) i odpal `bash ~/syntia-starter/narzedzia/start.sh`. Szczegóły w [INSTALL.md](INSTALL.md).
+W każdej chwili sprawdzisz, czy wszystko żyje: `python3 ~/syntia-starter/narzedzia/stan.py`. Szczegóły w [INSTALL.md](INSTALL.md).
 
 ## Zasady bezpieczeństwa
 
