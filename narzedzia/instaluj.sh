@@ -8,6 +8,13 @@ zle() { echo "  ✗ $*"; BRAK=1; }
 
 echo "1/5 Sprawdzam wymagania"
 BRAK=0
+# brakujące programy z npm (bun, Claude Code, Gemini) doinstalowuję sama — bez sudo, jeśli npm instaluje na Twoim koncie
+if command -v npm >/dev/null && [ -w "$(npm config get prefix 2>/dev/null)" ]; then
+  DOCI=""; command -v bun >/dev/null || DOCI="$DOCI bun"
+  command -v claude >/dev/null || DOCI="$DOCI @anthropic-ai/claude-code"
+  command -v gemini >/dev/null || DOCI="$DOCI @google/gemini-cli"
+  if [ -n "$DOCI" ]; then echo "  … doinstalowuję:$DOCI"; npm install -g $DOCI >/dev/null 2>&1 && hash -r || true; fi
+fi
 command -v python3 >/dev/null && python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' && ok "python3 $(python3 -V | cut -d' ' -f2)" || zle "python3 3.10+ (sudo apt install python3)"
 command -v tmux >/dev/null && ok "tmux" || zle "tmux (sudo apt install tmux)"
 command -v git >/dev/null && ok "git" || zle "git (sudo apt install git)"
