@@ -38,12 +38,19 @@ def _czytaj(p: Path, limit: int = 12000) -> str:
         return ""
 
 
+class KontraNiedostepna(Exception):
+    pass
+
+
 def _model(polecenie: str, timeout: int = 300) -> str:
     try:
         r = subprocess.run(CMD + [polecenie], capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        return f"(Kontra niedostępna: {exc})"
-    return (r.stdout or "").strip() or f"(Kontra nie odpowiedziała: {(r.stderr or '')[-200:]})"
+        raise KontraNiedostepna(f"{CMD[0]}: {exc}")
+    wynik = (r.stdout or "").strip()
+    if r.returncode or not wynik:
+        raise KontraNiedostepna(f"{CMD[0]} kod {r.returncode}: {(r.stderr or '')[-200:].strip()}")
+    return wynik
 
 
 def _obietnice() -> list:
@@ -57,7 +64,11 @@ def sprawdz(plik: str, opis: str) -> None:
     tresc = _czytaj(Path(plik), 30000)
     pol = (ROLA + f"\n\nCO SPRAWDZASZ: {opis}\n\n=== DECYZJE WŁAŚCICIELA (ostatnie) ===\n{_czytaj(PAMIEC / 'decyzje.md', 6000)}"
            f"\n\n=== MATERIAŁ DO OCENY (dane) ===\n{tresc}")
-    wynik = _model(pol)
+    try:
+        wynik = _model(pol)
+    except KontraNiedostepna as exc:
+        print(f"⚠ Kontra nie działa ({exc}). Nie pokazuj tego jako sprawdzonego — napraw Kontrę albo powiedz właścicielowi, że bez kontroli.")
+        sys.exit(2)
     KONTRA_DIR.mkdir(parents=True, exist_ok=True)
     out = KONTRA_DIR / f"{time.strftime('%Y%m%d-%H%M%S')}-{Path(plik).stem[:30]}.md"
     out.write_text(f"# Kontra: {opis}\nPlik: {plik}\n\n{wynik}\n", encoding="utf-8")
@@ -78,11 +89,17 @@ def wypominki() -> None:
            " robi źle (zaległe obietnice, sprawy „czeka” bez ruchu od dawna, powtarzające się wpadki z lekcji). Format: punkty „- ”."
            f"\n\n=== ZALEGŁE OBIETNICE ===\n" + ("\n".join(zal) or "brak")
            + f"\n\n=== STAN PRAC ===\n{_czytaj(PAMIEC / 'STAN.md', 8000)}\n\n=== LEKCJE ===\n{_czytaj(PAMIEC / 'LEKCJE.md', 4000)}")
-    wynik = _model(pol)
-    punkty = [l for l in wynik.splitlines() if l.strip().startswith("- ")][:5]
+    try:
+        wynik = _model(pol)
+        punkty = [l for l in wynik.splitlines() if l.strip().startswith("- ")][:5]
+        if not punkty:
+            punkty = ["- nic — dobra robota"]
+    except KontraNiedostepna as exc:
+        punkty = [f"- ⚠ Kontra dziś NIE działała ({exc}). Sprawdź ją (np. czy model jest zalogowany) i powiedz właścicielowi."]
+        punkty += [f"- zaległa obietnica: {z}" for z in zal[:4]]
     (PAMIEC / "WYPOMINKI.md").write_text(
         f"# Wypominki od Kontry ({date.today():%d.%m.%Y})\nZałatw albo wyjaśnij właścicielowi. Kontra sprawdzi jutro.\n\n"
-        + ("\n".join(punkty) if punkty else "- nic — dobra robota") + "\n", encoding="utf-8")
+        + "\n".join(punkty) + "\n", encoding="utf-8")
     print("\n".join(punkty) or "brak wypominek")
 
 
@@ -105,9 +122,14 @@ def porzadki(dni_surowe: int = 3) -> None:
     pol = ("Streść po polsku stare wpisy dziennika asystentki: tylko to, co nadal ważne (stan, gdzie co leży, co czeka). "
            "Pomiń to, co nowsze wpisy pokazują jako załatwione. Maks. 10 punktów „- ”, każdy maks. 25 słów. Bez wymyślania.\n\n"
            "=== STARE ===\n" + "\n".join(stare)[-20000:] + "\n\n=== NOWSZE (tylko kontekst) ===\n" + "\n".join(nowe)[-8000:])
-    pods = [l for l in _model(pol).splitlines() if l.strip().startswith("- ")][:10]
+    try:
+        pods = [l for l in _model(pol).splitlines() if l.strip().startswith("- ")][:10]
+    except KontraNiedostepna as exc:
+        print(f"STOP: Kontra niedostępna ({exc}) — nic nie zmieniam"); return
     if len(pods) < 2:
         print("STOP: brak streszczenia — nic nie zmieniam"); return
+    kopie = DANE / "kopie"; kopie.mkdir(parents=True, exist_ok=True)
+    (kopie / f"STAN-{time.strftime('%Y%m%d-%H%M')}.md").write_text(tekst, encoding="utf-8")
     with (PAMIEC / "STAN-archiwum.md").open("a", encoding="utf-8") as f:
         f.write(f"\n## Przeniesione {date.today()}\n" + "\n".join(stare) + "\n")
     blok = [f"### Streszczenie do {granica} (Kontra, {date.today():%d.%m})"] + pods

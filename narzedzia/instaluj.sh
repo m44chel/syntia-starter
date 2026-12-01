@@ -52,9 +52,10 @@ print("  ✓ dopisany do", p)
 PY
 
 echo "5/5 Automaty (Sekretarz + Kontra)"
-LINIE="*/10 * * * * python3 $R/narzedzia/obietnice.py przypomnij >> $ASYSTENTKA_DOM/dane/sekretarz.log 2>&1 # syntia-starter
-30 3 * * * python3 $R/narzedzia/kontra.py porzadki >> $ASYSTENTKA_DOM/dane/kontra.log 2>&1 # syntia-starter
-30 6 * * * python3 $R/narzedzia/kontra.py wypominki >> $ASYSTENTKA_DOM/dane/kontra.log 2>&1 # syntia-starter"
+P="PATH=$PATH"
+LINIE="*/10 * * * * $P python3 $R/narzedzia/obietnice.py przypomnij >> $ASYSTENTKA_DOM/dane/sekretarz.log 2>&1 # syntia-starter
+30 3 * * * $P python3 $R/narzedzia/kontra.py porzadki >> $ASYSTENTKA_DOM/dane/kontra.log 2>&1 # syntia-starter
+30 6 * * * $P python3 $R/narzedzia/kontra.py wypominki >> $ASYSTENTKA_DOM/dane/kontra.log 2>&1 # syntia-starter"
 { crontab -l 2>/dev/null | grep -v '# syntia-starter' || true; echo "$LINIE"; } | crontab -
 ok "crontab: Sekretarz co 10 min, porządki pamięci 3:30, wypominki Kontry 6:30"
 
