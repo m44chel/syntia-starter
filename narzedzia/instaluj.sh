@@ -12,6 +12,7 @@ command -v python3 >/dev/null && python3 -c 'import sys; sys.exit(0 if sys.versi
 command -v tmux >/dev/null && ok "tmux" || zle "tmux (sudo apt install tmux)"
 command -v git >/dev/null && ok "git" || zle "git (sudo apt install git)"
 command -v crontab >/dev/null && ok "cron" || zle "cron (sudo apt install cron)"
+NV=$(node -v 2>/dev/null | tr -dc 0-9. | cut -d. -f1); [ "${NV:-0}" -ge 20 ] && ok "Node.js $NV" || zle "Node.js 20+ (masz: ${NV:-brak}) — zobacz INSTALL.md, krok 0"
 command -v claude >/dev/null && ok "Claude Code" || zle "Claude Code (npm install -g @anthropic-ai/claude-code, potem: claude → zaloguj się)"
 KCMD=$(grep -E "^KONTRA_CMD=" "$R/config.env" 2>/dev/null | cut -d= -f2- | tr -d "\"'" | cut -d" " -f1); KCMD=${KCMD:-gemini}
 command -v "$KCMD" >/dev/null && ok "Kontra: $KCMD" || zle "Kontra ($KCMD) — druga AI jest obowiązkowa: npm install -g @google/gemini-cli, potem gemini → zaloguj się"
@@ -60,5 +61,5 @@ LINIE="*/10 * * * * $P python3 $R/narzedzia/obietnice.py przypomnij >> $ASYSTENT
 ok "crontab: Sekretarz co 10 min, porządki pamięci 3:30, wypominki Kontry 6:30"
 
 echo
-echo "Gotowe. Dalej (raz): bot w Telegramie — zobacz INSTALL.md, krok 3."
+echo "Gotowe. Dalej: INSTALL.md, krok 3 (test Kontry), potem kroki 4–6 (bot w Telegramie, start, parowanie)."
 echo "Start asystentki:  bash $R/narzedzia/start.sh"

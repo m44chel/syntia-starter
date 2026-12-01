@@ -13,7 +13,9 @@ która ją sprawdza, rano wypomina zaległe sprawy i w nocy sprząta jej pamię�
 ## Krok 0 — programy (raz, jedyne miejsce z sudo)
 Na Debianie/Ubuntu:
 ```bash
-sudo apt update && sudo apt install -y python3 tmux git cron nodejs npm
+sudo apt update && sudo apt install -y python3 tmux git cron curl
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -   # Node.js 22 (systemowy bywa za stary dla Gemini)
+sudo apt install -y nodejs
 npm config set prefix ~/.local
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
 npm install -g @anthropic-ai/claude-code @google/gemini-cli
@@ -44,6 +46,8 @@ python3 ~/syntia-starter/narzedzia/kontra.py sprawdz ~/syntia-starter/README.md 
 ```
 Kontra powinna odpisać ocenę zaczynającą się od „Wniosek:”. Jeśli zamiast tego widzisz „⚠ Kontra nie działa”,
 sprawdź, czy `gemini` jest zalogowany. Nie idź dalej, dopóki test nie przejdzie.
+Logujesz się darmowym albo płatnym kontem Google. Darmowe wystarczy na próbę (słabszy model, ok. 1000 zapytań dziennie).
+Płatne (Google AI Pro) daje mocniejszą Kontrę, wyższe limity i Google nie uczy się na Twoich tekstach.
 Chcesz inny model? Wpisz w `config.env` w `KONTRA_CMD` polecenie, które przyjmuje treść jako ostatni argument.
 
 ## Krok 4 — bot na Telegramie
