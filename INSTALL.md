@@ -65,6 +65,8 @@ Sprawdź, czy działa: napisz „zapamiętaj, że w piątki nie pracuję” i �
 
 ## Gdy coś nie działa
 - `tmux attach` pisze „can't use /dev/tty” (gdy wszedłeś przez `su - użytkownik`): najpierw `script -q /dev/null`, potem `tmux attach -t asystentka`.
+- `apt` wisi na „Waiting for headers”: serwery Ubuntu mają awarię. Przestaw na inny serwer lustrzany, np.
+  `sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com#http://ubuntu.task.gda.pl#g' /etc/apt/sources.list /etc/apt/sources.list.d/*` i powtórz krok 0.
 - Bot nie odpisuje: `tmux attach -t asystentka` i zobacz, czy Claude o coś nie pyta (zgoda na polecenie, logowanie).
 - Nie sparowało się w kroku 1: napisz do bota, dostaniesz kod, potem w `tmux attach -t asystentka` wpisz `/telegram:access pair <kod>`.
 - Wtyczka się nie zainstalowała: w Claude Code wpisz `/plugin install telegram@claude-plugins-official`.

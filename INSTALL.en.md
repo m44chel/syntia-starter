@@ -72,6 +72,8 @@ Try: "remember I don't work on Fridays" and "remind me tomorrow at 9 about the i
 
 ## When something doesn't work
 - `tmux attach` says "can't use /dev/tty" (after `su - user`): run `script -q /dev/null` first, then `tmux attach -t asystentka`.
+- `apt` hangs on "Waiting for headers": Ubuntu's servers are down. Switch to another mirror, e.g.
+  `sudo sed -i -E 's#https?://(archive|security)\.ubuntu\.com#http://<your-country>.archive.ubuntu.com#g' /etc/apt/sources.list /etc/apt/sources.list.d/*` and repeat step 0.
 - The bot doesn't answer: `tmux attach -t asystentka` and see if Claude is waiting for something (a permission, a login).
 - Pairing didn't work in step 1: message the bot, you'll get a code, then in `tmux attach -t asystentka` type `/telegram:access pair <code>`.
 - The plugin didn't install: in Claude Code type `/plugin install telegram@claude-plugins-official`.
