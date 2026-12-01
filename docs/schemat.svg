@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <rect width="900" height="520" fill="#0f1720"/>
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9fb3c8"/></marker>
+  </defs>
+  <!-- właściciel -->
+  <rect x="290" y="24" width="320" height="64" rx="14" fill="#1e2a38" stroke="#9fb3c8"/>
+  <text x="450" y="52" text-anchor="middle" fill="#e8eef5" font-size="18" font-weight="700">Ty (Telegram)</text>
+  <text x="450" y="74" text-anchor="middle" fill="#9fb3c8" font-size="13">piszesz z telefonu, decydujesz „tak/nie”</text>
+  <!-- asystentka -->
+  <rect x="276" y="170" width="348" height="96" rx="16" fill="#123a2e" stroke="#3ddc97" stroke-width="2"/>
+  <text x="450" y="204" text-anchor="middle" fill="#e8fff4" font-size="20" font-weight="700">Asystentka</text>
+  <text x="450" y="228" text-anchor="middle" fill="#a6f0cf" font-size="13">Claude Code · robi, pamięta, pilnuje obietnic</text>
+  <text x="450" y="248" text-anchor="middle" fill="#a6f0cf" font-size="13">rzeczy ważne tylko po Twoim „tak”</text>
+  <!-- kontra -->
+  <rect x="640" y="170" width="236" height="96" rx="16" fill="#3a2a12" stroke="#f0b44c" stroke-width="2"/>
+  <text x="755" y="204" text-anchor="middle" fill="#fff4e0" font-size="20" font-weight="700">Kontra</text>
+  <text x="755" y="228" text-anchor="middle" fill="#f3d29a" font-size="13">druga AI (np. Gemini)</text>
+  <text x="755" y="248" text-anchor="middle" fill="#f3d29a" font-size="13">sprawdza, wypomina, sprząta</text>
+  <!-- sekretarz -->
+  <rect x="30" y="170" width="230" height="96" rx="16" fill="#1e2a38" stroke="#7aa7ff" stroke-width="2"/>
+  <text x="145" y="204" text-anchor="middle" fill="#eaf1ff" font-size="20" font-weight="700">Sekretarz</text>
+  <text x="145" y="228" text-anchor="middle" fill="#b8cdfa" font-size="13">co 10 min: „minął termin</text>
+  <text x="145" y="248" text-anchor="middle" fill="#b8cdfa" font-size="13">obietnicy — zrób albo przełóż”</text>
+  <!-- pamięć -->
+  <rect x="210" y="350" width="480" height="140" rx="16" fill="#18222e" stroke="#5b7088" stroke-dasharray="6 5"/>
+  <text x="450" y="380" text-anchor="middle" fill="#e8eef5" font-size="18" font-weight="700">Pamięć w plikach (przetrwa restart)</text>
+  <text x="450" y="408" text-anchor="middle" fill="#9fb3c8" font-size="14">decyzje.md — co już ustaliliście · LEKCJE.md — czego się nauczyła</text>
+  <text x="450" y="432" text-anchor="middle" fill="#9fb3c8" font-size="14">STAN.md — co w toku · obietnice — co i na kiedy obiecała</text>
+  <text x="450" y="458" text-anchor="middle" fill="#f3d29a" font-size="14">WYPOMINKI.md — co rano od Kontry · co noc porządki pamięci</text>
+  <!-- strzałki -->
+  <line x1="450" y1="88" x2="450" y2="166" stroke="#9fb3c8" stroke-width="2" marker-start="url(#s)" marker-end="url(#s)"/>
+  <line x1="624" y1="218" x2="636" y2="218" stroke="#f0b44c" stroke-width="2" marker-start="url(#s)" marker-end="url(#s)"/>
+  <line x1="262" y1="218" x2="272" y2="218" stroke="#7aa7ff" stroke-width="2" marker-end="url(#s)"/>
+  <line x1="450" y1="266" x2="450" y2="346" stroke="#3ddc97" stroke-width="2" marker-start="url(#s)" marker-end="url(#s)"/>
+  <line x1="755" y1="266" x2="640" y2="350" stroke="#f0b44c" stroke-width="2" marker-end="url(#s)"/>
+  <line x1="145" y1="266" x2="260" y2="350" stroke="#7aa7ff" stroke-width="2" marker-start="url(#s)"/>
+</svg>
