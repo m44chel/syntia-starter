@@ -1,5 +1,0 @@
-[Unit]
-Description=Syntia Starter — Sekretarz: przypomina asystentce o zaległych obietnicach
-[Service]
-Type=oneshot
-ExecStart=/usr/bin/python3 __REPO__/narzedzia/obietnice.py przypomnij

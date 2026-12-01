@@ -21,6 +21,6 @@ def wczytaj() -> dict:
 
 
 U = wczytaj()
-DOM = Path(U["ASYSTENTKA_DOM"])
+DOM = Path(U["ASYSTENTKA_DOM"]).expanduser()
 DANE = DOM / "dane"
 DANE.mkdir(parents=True, exist_ok=True)

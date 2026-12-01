@@ -1,20 +1,59 @@
 #!/bin/bash
-# Syntia Starter — instalacja (Linux z systemd, Python 3.10+, tmux, Claude Code). Uruchom w katalogu repo jako root.
+# Syntia Starter — instalacja na ZWYKŁYM koncie (bez sudo). Linux: VPS w chmurze albo mini PC / Raspberry Pi.
+# Uruchom w katalogu repo:  bash narzedzia/instaluj.sh
 set -e
 R="$(cd "$(dirname "$0")/.." && pwd)"
-[ -f "$R/config.env" ] || { cp "$R/config.env.example" "$R/config.env"; echo "Uzupełnij $R/config.env i uruchom ponownie."; exit 1; }
+ok()  { echo "  ✓ $*"; }
+zle() { echo "  ✗ $*"; BRAK=1; }
+
+echo "1/5 Sprawdzam wymagania"
+BRAK=0
+command -v python3 >/dev/null && python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' && ok "python3 $(python3 -V | cut -d' ' -f2)" || zle "python3 3.10+ (sudo apt install python3)"
+command -v tmux >/dev/null && ok "tmux" || zle "tmux (sudo apt install tmux)"
+command -v git >/dev/null && ok "git" || zle "git (sudo apt install git)"
+command -v crontab >/dev/null && ok "cron" || zle "cron (sudo apt install cron)"
+command -v claude >/dev/null && ok "Claude Code" || zle "Claude Code (npm install -g @anthropic-ai/claude-code, potem: claude → zaloguj się)"
+[ "$(id -u)" = "0" ] && echo "  ! Uruchamiasz jako root — lepiej zwykłe konto (asystentka ma wtedy mniej uprawnień)."
+[ "$BRAK" = 1 ] && [ "${POMIN_WYMAGANIA:-0}" != 1 ] && { echo "Doinstaluj brakujące rzeczy i uruchom ponownie."; exit 1; }
+
+echo "2/5 Ustawienia"
+if [ ! -f "$R/config.env" ]; then
+  cp "$R/config.env.example" "$R/config.env"
+  sed -i "s#^ASYSTENTKA_DOM=.*#ASYSTENTKA_DOM=$HOME/asystentka#" "$R/config.env"
+  echo "  Utworzyłam $R/config.env — wpisz imię asystentki i swoje (nano config.env), potem uruchom instalator jeszcze raz."
+  exit 0
+fi
 set -a; . "$R/config.env"; set +a
-mkdir -p "$ASYSTENTKA_DOM"
-# CLAUDE.md z szablonu (nie nadpisuje istniejącego)
+ok "asystentka: $ASYSTENTKA_IMIE, właściciel: $WLASCICIEL_IMIE, katalog: $ASYSTENTKA_DOM"
+
+echo "3/5 Katalog asystentki"
+mkdir -p "$ASYSTENTKA_DOM/pamiec" "$ASYSTENTKA_DOM/.claude" "$ASYSTENTKA_DOM/dane"
 if [ ! -f "$ASYSTENTKA_DOM/CLAUDE.md" ]; then
   sed -e "s/{{ASYSTENTKA_IMIE}}/$ASYSTENTKA_IMIE/g" -e "s/{{WLASCICIEL_IMIE}}/$WLASCICIEL_IMIE/g" "$R/CLAUDE.md.template" > "$ASYSTENTKA_DOM/CLAUDE.md"
-fi
-[ "$ASYSTENTKA_DOM" != "$R" ] && { mkdir -p "$ASYSTENTKA_DOM/pamiec"; cp -n "$R"/pamiec/*.md "$ASYSTENTKA_DOM/pamiec/"; ln -sfn "$R/narzedzia" "$ASYSTENTKA_DOM/narzedzia"; }
-# Sekretarz (systemd) — BEZ_SYSTEMD=1 pomija (np. test)
-if [ "${BEZ_SYSTEMD:-0}" != "1" ]; then
-for f in sekretarz.service sekretarz.timer; do sed "s#__REPO__#$R#g" "$R/systemd/$f" > "/etc/systemd/system/asystentka-$f"; done
-systemctl daemon-reload && systemctl enable --now asystentka-sekretarz.timer
-fi
-# Hook dla Claude Code (obietnice w kontekście każdej rozmowy) — wydruk do wklejenia
-echo; echo "Dopisz do $ASYSTENTKA_DOM/.claude/settings.json (lub ~/.claude/settings.json):"; sed "s#__REPO__#$R#g" "$R/docs/hook-settings.json"
-echo; echo "Gotowe. Start asystentki: tmux new -s $TMUX_SESJA 'cd $ASYSTENTKA_DOM && claude --channels plugin:telegram@claude-plugins-official'"
+  ok "CLAUDE.md (konstytucja asystentki)"
+else ok "CLAUDE.md już jest — nie nadpisuję"; fi
+for f in "$R"/pamiec/*.md; do [ -f "$ASYSTENTKA_DOM/pamiec/$(basename "$f")" ] || cp "$f" "$ASYSTENTKA_DOM/pamiec/"; done
+[ "$ASYSTENTKA_DOM" != "$R" ] && ln -sfn "$R/narzedzia" "$ASYSTENTKA_DOM/narzedzia"
+ok "pamięć: decyzje.md, LEKCJE.md, STAN.md"
+
+echo "4/5 Hook pamięci obietnic (Claude Code)"
+python3 - "$ASYSTENTKA_DOM/.claude/settings.json" "$R/narzedzia/obietnice.py" <<'PY'
+import json, sys, pathlib
+p, skrypt = pathlib.Path(sys.argv[1]), sys.argv[2]
+d = json.loads(p.read_text()) if p.exists() else {}
+cmd = f"python3 {skrypt} kontekst"
+lst = d.setdefault("hooks", {}).setdefault("UserPromptSubmit", [])
+if not any(h.get("command") == cmd for g in lst for h in g.get("hooks", [])):
+    lst.append({"hooks": [{"type": "command", "command": cmd}]})
+p.write_text(json.dumps(d, ensure_ascii=False, indent=2))
+print("  ✓ dopisany do", p)
+PY
+
+echo "5/5 Sekretarz (co 10 minut przypomina asystentce o zaległych obietnicach)"
+LINIA="*/10 * * * * python3 $R/narzedzia/obietnice.py przypomnij >> $ASYSTENTKA_DOM/dane/sekretarz.log 2>&1 # syntia-starter"
+{ crontab -l 2>/dev/null | grep -v '# syntia-starter' || true; echo "$LINIA"; } | crontab -
+ok "wpis w crontab twojego konta"
+
+echo
+echo "Gotowe. Dalej (raz): bot w Telegramie — zobacz INSTALL.md, krok 3."
+echo "Start asystentki:  bash $R/narzedzia/start.sh"

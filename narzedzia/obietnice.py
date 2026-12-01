@@ -10,6 +10,7 @@ Dlaczego: Claude Code zapomina obietnice po restarcie sesji. Ten plik przetrwa w
   obietnice.py kontekst      # dla hooka UserPromptSubmit: zaległe i bliskie (≤3 h) do kontekstu rozmowy
   obietnice.py przypomnij    # z timera (Sekretarz): zaległe → wiadomość do sesji tmux
 """
+import fcntl
 import json
 import subprocess
 import sys
@@ -23,6 +24,14 @@ from ustawienia import DANE, U  # noqa: E402
 PLIK = DANE / "obietnice.json"
 PONOW_CO = 3 * 3600
 SKRYPT = Path(__file__).resolve()
+
+
+class _Blokada:
+    """Blokada pliku na czas czytaj→zmień→zapisz (Sekretarz i asystentka mogą pisać jednocześnie)."""
+    def __enter__(self):
+        self.f = open(str(PLIK) + ".lock", "w"); fcntl.flock(self.f, fcntl.LOCK_EX); return self
+    def __exit__(self, *a):
+        fcntl.flock(self.f, fcntl.LOCK_UN); self.f.close()
 
 
 def _czytaj() -> list:
@@ -44,20 +53,22 @@ def _ts(termin: str) -> float:
 
 def dodaj(termin: str, co: str, szczegoly: str = "") -> int:
     _ts(termin)
-    z = _czytaj()
-    nid = max([x["id"] for x in z] + [0]) + 1
-    z.append({"id": nid, "termin": termin, "co": co, "szczegoly": szczegoly, "status": "otwarte",
-              "dodano": time.strftime("%Y-%m-%d %H:%M"), "przypomniano": 0})
-    _zapisz(z)
+    with _Blokada():
+        z = _czytaj()
+        nid = max([x["id"] for x in z] + [0]) + 1
+        z.append({"id": nid, "termin": termin, "co": co, "szczegoly": szczegoly, "status": "otwarte",
+                  "dodano": time.strftime("%Y-%m-%d %H:%M"), "przypomniano": 0})
+        _zapisz(z)
     return nid
 
 
 def zrobione(nid) -> None:
-    z = _czytaj()
-    for x in z:
-        if x["id"] == int(nid):
-            x["status"], x["zamknieto"] = "zrobione", time.strftime("%Y-%m-%d %H:%M")
-    _zapisz(z)
+    with _Blokada():
+        z = _czytaj()
+        for x in z:
+            if x["id"] == int(nid):
+                x["status"], x["zamknieto"] = "zrobione", time.strftime("%Y-%m-%d %H:%M")
+        _zapisz(z)
 
 
 def lista() -> list:
@@ -89,6 +100,7 @@ def _do_sesji(tekst: str) -> bool:
 
 def przypomnij() -> None:
     teraz = time.time()
+    blok = _Blokada().__enter__()
     z = _czytaj()
     teraz_lista = []
     for x in z:
@@ -104,6 +116,7 @@ def przypomnij() -> None:
             for x in teraz_lista:
                 x["przypomniano"] = 0
     _zapisz(z)
+    blok.__exit__()
     print("przypomniane:", [x["id"] for x in teraz_lista])
 
 

@@ -4,7 +4,9 @@ Efekt: osobista asystentka na Claude Code, z którą piszesz przez Telegram. Pam
 pilnuje swoich obietnic i sama przypomina sobie o zaległych sprawach.
 
 ## Czego potrzebujesz
-- Komputera albo serwera z Linuksem, który chodzi cały czas (np. mini PC, VPS, kontener). Python 3.10+, `tmux`, `git`.
+- Linuksa, który chodzi cały czas: **tani serwer w chmurze (VPS, 15–25 zł/mies.)** albo **mini PC / Raspberry Pi w domu**.
+  Python 3.10+, `tmux`, `git`, `cron` (na Debianie/Ubuntu: `sudo apt install python3 tmux git cron`).
+- Zwykłego konta użytkownika — **nie instaluj jako root** (asystentka ma wtedy tylko Twoje uprawnienia).
 - Subskrypcji Claude (Pro albo Max) i zainstalowanego Claude Code (`npm install -g @anthropic-ai/claude-code`).
 - Konta na Telegramie.
 
@@ -12,16 +14,17 @@ pilnuje swoich obietnic i sama przypomina sobie o zaległych sprawach.
 ```bash
 git clone <adres repo> ~/syntia-starter
 cd ~/syntia-starter
-cp config.env.example config.env
-nano config.env          # imię asystentki, Twoje imię, katalog roboczy, nazwa sesji tmux
+bash narzedzia/instaluj.sh   # sprawdzi wymagania i utworzy config.env
+nano config.env              # imię asystentki i Twoje
 ```
 
-## Krok 2 — zainstaluj (jako root)
+## Krok 2 — zainstaluj (bez sudo)
 ```bash
-sudo bash narzedzia/instaluj.sh
+bash narzedzia/instaluj.sh
 ```
-Skrypt utworzy katalog asystentki z plikiem `CLAUDE.md` (jej „konstytucja”), pamięcią i narzędziami,
-włączy Sekretarza (przypomnienia co 10 minut) i wypisze fragment ustawień do wklejenia (punkt 4).
+Instalator sprawdzi wymagania, utworzy katalog asystentki (`~/asystentka`) z jej „konstytucją” (`CLAUDE.md`)
+i pamięcią, sam dopisze hook do ustawień Claude Code i włączy Sekretarza (crontab Twojego konta, co 10 minut).
+Możesz go uruchamiać wiele razy — niczego nie zdubluje ani nie nadpisze.
 
 ## Krok 3 — bot na Telegramie
 1. W Telegramie napisz do **@BotFather** → `/newbot` → nazwa i login bota → dostaniesz token.
@@ -34,15 +37,11 @@ włączy Sekretarza (przypomnienia co 10 minut) i wypisze fragment ustawień do 
 3. Napisz cokolwiek do swojego bota. Dostaniesz kod parowania → w Claude Code: `/telegram:access pair <kod>`.
    Od teraz tylko Ty możesz do niej pisać.
 
-## Krok 4 — hook pamięci obietnic
-Dopisz do `<katalog asystentki>/.claude/settings.json` fragment wypisany przez instalator
-(`UserPromptSubmit` → `obietnice.py kontekst`). Dzięki temu przy każdej wiadomości asystentka widzi swoje zaległe obietnice.
-
-## Krok 5 — start na stałe
+## Krok 4 — start
 ```bash
-tmux new -s asystentka 'cd /opt/asystentka && claude --channels plugin:telegram@claude-plugins-official'
+bash narzedzia/start.sh
 ```
-(`Ctrl+B`, potem `D` — odłączasz się, a ona działa dalej.)
+Asystentka działa w tle (tmux). Podejrzeć ją możesz przez `tmux attach -t asystentka` (`Ctrl+B`, potem `D` — odłączasz się).
 
 ## Pierwsza rozmowa
 Napisz jej na Telegramie, kim jesteś i nad czym pracujesz. Poproś, żeby zapisała najważniejsze ustalenia

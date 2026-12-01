@@ -1,7 +1,0 @@
-[Unit]
-Description=Syntia Starter — Sekretarz co 10 minut
-[Timer]
-OnBootSec=2min
-OnUnitActiveSec=10min
-[Install]
-WantedBy=timers.target
