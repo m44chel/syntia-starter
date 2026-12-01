@@ -15,7 +15,7 @@ pilnuje swoich obietnic i sama przypomina sobie o zaległych sprawach.
 
 ## Krok 1 — pobierz i ustaw
 ```bash
-git clone <adres repo> ~/syntia-starter
+git clone https://github.com/m44chel/syntia-starter.git ~/syntia-starter
 cd ~/syntia-starter
 bash narzedzia/instaluj.sh   # sprawdzi wymagania i utworzy config.env
 nano config.env              # imię asystentki i Twoje
@@ -33,6 +33,7 @@ Możesz go uruchamiać wiele razy — niczego nie zdubluje ani nie nadpisze.
 1. W Telegramie napisz do **@BotFather** → `/newbot` → nazwa i login bota → dostaniesz token.
 2. Uruchom Claude Code w katalogu asystentki i zainstaluj wtyczkę Telegram:
    ```
+   cd ~/asystentka
    claude
    /plugin install telegram@claude-plugins-official
    /telegram:configure          (wklej token od BotFathera)
@@ -50,7 +51,7 @@ W `config.env` zostaw `KONTRA_CMD="gemini -p"` (albo wpisz inne polecenie, któr
 
 ## Krok 4 — start
 ```bash
-bash narzedzia/start.sh
+bash ~/syntia-starter/narzedzia/start.sh
 ```
 Asystentka działa w tle (tmux). Podejrzeć ją możesz przez `tmux attach -t asystentka` (`Ctrl+B`, potem `D` — odłączasz się).
 

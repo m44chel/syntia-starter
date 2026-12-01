@@ -23,7 +23,7 @@ zapisywanie decyzji, pilnowanie obietnic i druga AI, która mówi „to jest źl
 
 ## Instalacja (ok. 20 minut)
 ```bash
-git clone <adres repo> ~/syntia-starter && cd ~/syntia-starter
+git clone https://github.com/m44chel/syntia-starter.git ~/syntia-starter && cd ~/syntia-starter
 bash narzedzia/instaluj.sh      # sprawdza wymagania, tworzy config.env
 nano config.env                 # imię asystentki i Twoje
 bash narzedzia/instaluj.sh      # instaluje (bez sudo)
