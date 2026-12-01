@@ -133,11 +133,11 @@ else
   logowanie_gemini
 fi
 for proba in 1 2 3; do
-  echo "  Test Kontry: daję jej do oceny przykładową notatkę (tak będzie sprawdzać asystentkę)…"
-  printf 'Plan na jutro: o 9:00 wysłać klientowi fakturę i przypomnieć o płatności. Termin płatności 7 dni.\n' > "$ASYSTENTKA_DOM/dane/test-kontry.txt"
-  if python3 "$R/narzedzia/kontra.py" sprawdz "$ASYSTENTKA_DOM/dane/test-kontry.txt" "krótki plan dnia (test)" | head -4; [ "${PIPESTATUS[0]}" = 0 ]; then
-    echo "  ${G}✓ Kontra działa${N}"; break
+  printf "  Test Kontry… "
+  if (cd "$R/narzedzia" && python3 -c "import kontra; assert kontra._model('Odpowiedz jednym słowem: OK', timeout=150)") >/dev/null 2>&1; then
+    echo "${G}OK!${N}"; break
   fi
+  echo "nie odpowiada"
   [ $proba = 3 ] && { echo "  Kontra dalej nie odpowiada. Dokończ resztę, a Kontrę napraw później (INSTALL.md, krok 2)."; break; }
   echo "  Kontra nie odpowiedziała — zalogujmy ją jeszcze raz."
   logowanie_gemini
