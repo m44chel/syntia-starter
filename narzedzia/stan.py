@@ -52,8 +52,11 @@ def sprawdz() -> None:
     cron = subprocess.run(["crontab", "-l"], capture_output=True, text=True).stdout
     punkt(cron.count("# syntia-starter") >= 3, "automaty w crontabie (Sekretarz, porządki, wypominki)", "bash ~/syntia-starter/narzedzia/instaluj.sh")
     log = DANE / "sekretarz.log"
-    swiezy = log.exists() and time.time() - log.stat().st_mtime < 30 * 60
-    punkt(swiezy, "Sekretarz chodzi (ostatnio w ciągu 30 min)", f"sprawdź {log} i czy działa usługa cron")
+    if not log.exists() and "obietnice.py przypomnij" in cron:
+        punkt(True, "Sekretarz zaplanowany (pierwsze uruchomienie w ciągu 10 min)")
+    else:
+        swiezy = log.exists() and time.time() - log.stat().st_mtime < 30 * 60
+        punkt(swiezy, "Sekretarz chodzi (ostatnio w ciągu 30 min)", f"sprawdź {log} i czy działa usługa cron")
 
     pam = DOM / "pamiec"
     brak = [f for f in ("decyzje.md", "LEKCJE.md", "STAN.md") if not (pam / f).exists()]
