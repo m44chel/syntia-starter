@@ -49,7 +49,8 @@ logowanie_w_tmux() {  # $1 nazwa, $2 katalog, $3.. polecenie — link logowania 
     [ -n "$URL" ] && break; sleep 1
   done
   [ -n "$URL" ] && { echo "  Link: $URL"; wyslij_tg "$URL"; }
-  tmux attach -t "$NAZWA" </dev/tty
+  # po „su - użytkownik” terminal należy do roota i tmux odmawia („can't use /dev/tty”) — script daje własny terminal
+  tmux attach -t "$NAZWA" 2>/dev/null || script -qc "tmux attach -t $NAZWA" /dev/null
   tmux kill-session -t "$NAZWA" 2>/dev/null
 }
 logowanie_agy() {

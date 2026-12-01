@@ -64,6 +64,7 @@ da go Kontrze do sprawdzenia i pokaże Ci jedno i drugie. Co rano o 6:30 dostani
 Sprawdź, czy działa: napisz „zapamiętaj, że w piątki nie pracuję” i „przypomnij mi jutro o 9 o fakturze”.
 
 ## Gdy coś nie działa
+- `tmux attach` pisze „can't use /dev/tty” (gdy wszedłeś przez `su - użytkownik`): najpierw `script -q /dev/null`, potem `tmux attach -t asystentka`.
 - Bot nie odpisuje: `tmux attach -t asystentka` i zobacz, czy Claude o coś nie pyta (zgoda na polecenie, logowanie).
 - Nie sparowało się w kroku 1: napisz do bota, dostaniesz kod, potem w `tmux attach -t asystentka` wpisz `/telegram:access pair <kod>`.
 - Wtyczka się nie zainstalowała: w Claude Code wpisz `/plugin install telegram@claude-plugins-official`.

@@ -71,6 +71,7 @@ hands it to Kontra for review and shows you both. Every morning at 6:30 you'll a
 Try: "remember I don't work on Fridays" and "remind me tomorrow at 9 about the invoice".
 
 ## When something doesn't work
+- `tmux attach` says "can't use /dev/tty" (after `su - user`): run `script -q /dev/null` first, then `tmux attach -t asystentka`.
 - The bot doesn't answer: `tmux attach -t asystentka` and see if Claude is waiting for something (a permission, a login).
 - Pairing didn't work in step 1: message the bot, you'll get a code, then in `tmux attach -t asystentka` type `/telegram:access pair <code>`.
 - The plugin didn't install: in Claude Code type `/plugin install telegram@claude-plugins-official`.
