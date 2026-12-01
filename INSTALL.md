@@ -36,9 +36,8 @@ Możesz go uruchamiać wiele razy — niczego nie zdubluje ani nie nadpisze.
    claude
    /plugin install telegram@claude-plugins-official
    /telegram:configure          (wklej token od BotFathera)
+   /exit
    ```
-3. Napisz cokolwiek do swojego bota. Dostaniesz kod parowania → w Claude Code: `/telegram:access pair <kod>`.
-   Od teraz tylko Ty możesz do niej pisać.
 
 ## Krok 3b — Kontra (druga AI, polecane)
 Kontra to drugi model, który sprawdza asystentkę, co noc sprząta jej pamięć i rano wypomina zaległe sprawy.
@@ -54,6 +53,11 @@ W `config.env` zostaw `KONTRA_CMD="gemini -p"` (albo wpisz inne polecenie, któr
 bash narzedzia/start.sh
 ```
 Asystentka działa w tle (tmux). Podejrzeć ją możesz przez `tmux attach -t asystentka` (`Ctrl+B`, potem `D` — odłączasz się).
+
+## Krok 5 — sparuj się z botem (raz)
+1. Napisz cokolwiek do swojego bota — odpisze kodem parowania.
+2. `tmux attach -t asystentka`, wpisz `/telegram:access pair <kod>`, odłącz się (`Ctrl+B`, `D`).
+3. Od teraz tylko Ty możesz do niej pisać.
 
 ## Pierwsza rozmowa
 Napisz jej na Telegramie, kim jesteś i nad czym pracujesz. Poproś, żeby zapisała najważniejsze ustalenia
