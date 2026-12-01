@@ -46,8 +46,8 @@ and sets up the scheduled jobs: the Secretary (every 10 minutes), memory cleanup
 You can run it again any time, nothing gets duplicated. Settings live in `~/syntia-starter/config.env`.
 
 Then the installer walks you through the rest:
-1. **Claude (main AI):** opens Claude Code → log in with your Claude account → link (also sent to you on Telegram) → code → "Yes" (trust the folder) → `/exit`.
-2. **Kontra (second AI):** opens the Antigravity CLI → sign in with your Google account with a subscription (Google AI Pro): link (also sent to you on Telegram) → sign in → paste the code → `/quit`.
+1. **Claude (main AI):** opens Claude Code → log in with your Claude account → link (also sent to you on Telegram) → code. The window closes by itself once you are logged in.
+2. **Kontra (second AI):** opens the Antigravity CLI → sign in with your Google account with a subscription (Google AI Pro): link (also sent to you on Telegram) → sign in → paste the code. The window closes by itself.
    It tests Kontra right away. No Google subscription? Set `KONTRA_CMD="gemini -p"` in `config.env` (Gemini CLI with a free AI Studio API key) — the installer will ask for the key.
 3. **Start:** starts the assistant and runs the health check. Done — message her on Telegram.
 

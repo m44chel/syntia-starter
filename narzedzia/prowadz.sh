@@ -58,15 +58,24 @@ for i, l in enumerate(linie):
     break
 '
 }
-logowanie_w_tmux() {  # $1 nazwa, $2 katalog, $3.. polecenie — link logowania wyłapuję (także po wyborze w menu) i wysyłam na Telegram
-  NAZWA=$1; KAT=$2; shift 2
+logowanie_w_tmux() {  # $1 nazwa, $2 katalog, $3 plik, który powstaje po zalogowaniu, $4.. polecenie
+  # link logowania łapię przez cały czas i wysyłam na Telegram; po zalogowaniu sama zamykam okno i wracam do instalatora
+  NAZWA=$1; KAT=$2; GOTOWE=$3; shift 3
+  START=$(date +%s)
   tmux kill-session -t "$NAZWA" 2>/dev/null
   tmux new -d -s "$NAZWA" -x 250 -y 50 -c "$KAT" "$@"
   (
-    for i in $(seq 1 600); do
+    WYSLANY=""
+    for i in $(seq 1 900); do
       tmux has-session -t "$NAZWA" 2>/dev/null || exit 0
-      URL=$(tmux capture-pane -p -J -t "$NAZWA" 2>/dev/null | wytnij_link)
-      if [ -n "$URL" ]; then wyslij_tg "$URL" >/dev/null; exit 0; fi
+      if [ -z "$WYSLANY" ]; then
+        URL=$(tmux capture-pane -p -J -t "$NAZWA" 2>/dev/null | wytnij_link)
+        [ -n "$URL" ] && { wyslij_tg "$URL" >/dev/null; WYSLANY=1; }
+      fi
+      if [ -s "$GOTOWE" ] && [ "$(stat -c %Y "$GOTOWE")" -ge "$START" ]; then
+        tmux display-message -t "$NAZWA" "✓ Zalogowano — wracam do instalatora" 2>/dev/null
+        sleep 3; tmux kill-session -t "$NAZWA" 2>/dev/null; exit 0
+      fi
       sleep 1
     done
   ) &
@@ -76,12 +85,20 @@ logowanie_w_tmux() {  # $1 nazwa, $2 katalog, $3.. polecenie — link logowania 
   kill "$OBSERWATOR" 2>/dev/null
   tmux kill-session -t "$NAZWA" 2>/dev/null
 }
+zaufaj_katalogowi() {  # żeby Claude nie pytał „Do you trust this folder?” o katalog asystentki
+  python3 - "$HOME/.claude.json" "$ASYSTENTKA_DOM" <<'PY'
+import json, sys, pathlib
+p = pathlib.Path(sys.argv[1]); d = json.loads(p.read_text()) if p.exists() and p.read_text().strip() else {}
+d.setdefault("projects", {}).setdefault(sys.argv[2], {})["hasTrustDialogAccepted"] = True
+p.write_text(json.dumps(d, indent=2))
+PY
+}
 logowanie_agy() {
   echo "  Kontra działa na Antigravity CLI. Zaloguj się kontem Google z subskrypcją (Google AI Pro)."
   echo "  Pokaże się okno z linkiem — wyślę Ci go też na Telegram (w konsoli linki się łamią)."
-  echo "  Otwórz link, zaloguj się, skopiuj kod i wklej go w oknie. Gdy zobaczysz czat Antigravity — wpisz /quit."
+  echo "  Otwórz link, zaloguj się, skopiuj kod i wklej go w oknie. Po zalogowaniu okno samo się zamknie."
   czekaj "Gotowy"
-  logowanie_w_tmux kontra-login "$HOME" agy
+  logowanie_w_tmux kontra-login "$HOME" "$HOME/.gemini/antigravity-cli/antigravity-oauth-token" agy
 }
 logowanie_gemini() {
   if [ "$(echo "$KONTRA_CMD" | cut -d' ' -f1)" = agy ]; then
@@ -102,13 +119,14 @@ if [ -s "$HOME/.claude/.credentials.json" ]; then
   echo "  ✓ Claude już zalogowany"
 else
   echo "  Otworzy się Claude Code. Wybierz logowanie kontem Claude (subskrypcja Pro/Max). Link wyślę Ci też na Telegram."
-  echo "  Otwórz go, zaloguj się, wklej kod w oknie. Gdy zapyta, czy ufasz katalogowi — „Yes”. Potem wpisz /exit i Enter."
+  echo "  Otwórz go, zaloguj się, wklej kod w oknie. Po zalogowaniu okno samo się zamknie i pójdziemy dalej."
   czekaj "Gotowy"
-  logowanie_w_tmux claude-login "$ASYSTENTKA_DOM" claude
+  zaufaj_katalogowi
+  logowanie_w_tmux claude-login "$ASYSTENTKA_DOM" "$HOME/.claude/.credentials.json" claude
 fi
 
 echo; echo "${G}Krok B — druga AI (Kontra)${N}"
-if [ -s "$HOME/.gemini/oauth_creds.json" ] || { [ -s "$HOME/.gemini/.env" ] && [ "$(echo "$KONTRA_CMD" | cut -d' ' -f1)" = gemini ]; }; then
+if [ -s "$HOME/.gemini/antigravity-cli/antigravity-oauth-token" ] || [ -s "$HOME/.gemini/oauth_creds.json" ] || { [ -s "$HOME/.gemini/.env" ] && [ "$(echo "$KONTRA_CMD" | cut -d' ' -f1)" = gemini ]; }; then
   echo "  ✓ Kontra już zalogowana"
   [ -s "$HOME/.gemini/.env" ] && [ ! -s "$HOME/.gemini/oauth_creds.json" ] && ustaw_typ
 else

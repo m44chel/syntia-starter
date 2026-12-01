@@ -39,8 +39,8 @@ i włączy automaty: Sekretarz (co 10 minut), porządki pamięci (3:30) i wypomi
 Możesz go uruchamiać wiele razy, niczego nie zdubluje. Ustawienia zmienisz w `~/syntia-starter/config.env`.
 
 Dalej instalator prowadzi Cię sam, krok po kroku:
-1. **Claude (główna AI):** otwiera Claude Code → logowanie kontem Claude → link (wyśle Ci go też na Telegram) → kod → „Yes” (zaufanie katalogu) → `/exit`.
-2. **Kontra (druga AI):** otwiera Antigravity CLI → logujesz się kontem Google z subskrypcją (Google AI Pro): link (wyśle Ci go też na Telegram) → logowanie → wklejasz kod → `/quit`.
+1. **Claude (główna AI):** otwiera Claude Code → logowanie kontem Claude → link (wyśle Ci go też na Telegram) → kod. Okno zamknie się samo po zalogowaniu.
+2. **Kontra (druga AI):** otwiera Antigravity CLI → logujesz się kontem Google z subskrypcją (Google AI Pro): link (wyśle Ci go też na Telegram) → logowanie → wklejasz kod. Okno zamknie się samo.
    Od razu robi test Kontry. Nie masz subskrypcji Google? Ustaw w `config.env` `KONTRA_CMD="gemini -p"` (Gemini CLI z darmowym kluczem API z AI Studio) — instalator poprosi wtedy o klucz.
 3. **Start:** uruchamia asystentkę i pokazuje „czy wszystko żyje?”. Gotowe — napisz do niej na Telegramie.
 
