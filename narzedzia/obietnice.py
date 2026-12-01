@@ -2,7 +2,7 @@
 """Obietnice z terminem — trwała lista tego, co asystentka komuś obiecała („sprawdzę jutro o 9”).
 
 Dlaczego: Claude Code zapomina obietnice po restarcie sesji. Ten plik przetrwa wszystko, a Sekretarz
-(systemd co 10 min) przypomina asystentce o zaległych, wpisując wiadomość do jej sesji tmux.
+(cron co 10 min) przypomina asystentce o zaległych, wpisując wiadomość do jej sesji tmux.
 
   obietnice.py dodaj "2026-12-24 18:00" "Złożyć życzenia mamie" [szczegóły]
   obietnice.py zrobione <id>
@@ -48,11 +48,15 @@ def _zapisz(z: list) -> None:
 
 
 def _ts(termin: str) -> float:
-    return datetime.strptime(termin, "%Y-%m-%d %H:%M").timestamp()
+    """Termin → sekundy; zły format (ręcznie zepsuty plik) = daleka przyszłość, żeby nic nie padało."""
+    try:
+        return datetime.strptime(termin, "%Y-%m-%d %H:%M").timestamp()
+    except (ValueError, TypeError):
+        return float("inf")
 
 
 def dodaj(termin: str, co: str, szczegoly: str = "") -> int:
-    _ts(termin)
+    datetime.strptime(termin, "%Y-%m-%d %H:%M")  # zły format → błąd od razu, przy dodawaniu
     with _Blokada():
         z = _czytaj()
         nid = max([x["id"] for x in z] + [0]) + 1
@@ -62,13 +66,15 @@ def dodaj(termin: str, co: str, szczegoly: str = "") -> int:
     return nid
 
 
-def zrobione(nid) -> None:
+def zrobione(nid) -> bool:
     with _Blokada():
         z = _czytaj()
-        for x in z:
-            if x["id"] == int(nid):
-                x["status"], x["zamknieto"] = "zrobione", time.strftime("%Y-%m-%d %H:%M")
-        _zapisz(z)
+        traf = [x for x in z if x["id"] == int(nid)]
+        for x in traf:
+            x["status"], x["zamknieto"] = "zrobione", time.strftime("%Y-%m-%d %H:%M")
+        if traf:
+            _zapisz(z)
+    return bool(traf)
 
 
 def lista() -> list:
@@ -100,13 +106,20 @@ def _do_sesji(tekst: str) -> bool:
 
 def przypomnij() -> None:
     teraz = time.time()
-    blok = _Blokada().__enter__()
-    z = _czytaj()
-    teraz_lista = []
-    for x in z:
-        if x["status"] == "otwarte" and _ts(x["termin"]) <= teraz and teraz - x.get("przypomniano", 0) >= PONOW_CO:
-            teraz_lista.append(x)
-            x["przypomniano"] = teraz
+    with _Blokada():
+        z = _czytaj()
+        teraz_lista = []
+        for x in z:
+            if x["status"] == "otwarte" and _ts(x["termin"]) <= teraz and teraz - x.get("przypomniano", 0) >= PONOW_CO:
+                teraz_lista.append(x)
+                x["przypomniano"] = teraz
+        if teraz_lista:
+            _przypomnij_w_sesji(teraz_lista)
+            _zapisz(z)
+    print("przypomniane:", [x["id"] for x in teraz_lista if x["przypomniano"]])
+
+
+def _przypomnij_w_sesji(teraz_lista: list) -> None:
     if teraz_lista:
         tekst = ("[Sekretarz] Minął termin obietnicy: " + " | ".join(f"#{x['id']} {x['co']}" for x in teraz_lista)
                  + f". Zrób to teraz albo, jeśli nieaktualne, zamknij: python3 {SKRYPT} zrobione <id> "
@@ -115,9 +128,6 @@ def przypomnij() -> None:
             print("brak sesji tmux — przypomnę przy następnym uruchomieniu")
             for x in teraz_lista:
                 x["przypomniano"] = 0
-    _zapisz(z)
-    blok.__exit__()
-    print("przypomniane:", [x["id"] for x in teraz_lista])
 
 
 if __name__ == "__main__":
@@ -125,7 +135,10 @@ if __name__ == "__main__":
     if a[:1] == ["dodaj"] and len(a) >= 3:
         print("dodano #%d" % dodaj(a[1], a[2], a[3] if len(a) > 3 else ""))
     elif a[:1] == ["zrobione"] and len(a) == 2:
-        zrobione(a[1]); print("ok")
+        if zrobione(a[1]):
+            print("ok")
+        else:
+            print(f"nie ma obietnicy #{a[1]}"); sys.exit(1)
     elif a[:1] == ["kontekst"]:
         kontekst()
     elif a[:1] == ["przypomnij"]:

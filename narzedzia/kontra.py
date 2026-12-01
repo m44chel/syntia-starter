@@ -133,7 +133,9 @@ def porzadki(dni_surowe: int = 3) -> None:
     with (PAMIEC / "STAN-archiwum.md").open("a", encoding="utf-8") as f:
         f.write(f"\n## Przeniesione {date.today()}\n" + "\n".join(stare) + "\n")
     blok = [f"### Streszczenie do {granica} (Kontra, {date.today():%d.%m})"] + pods
-    p.write_text(gora + "## Dziennik" + "\n".join(wstep) + "\n" + "\n".join(blok) + "\n" + "\n".join(nowe) + "\n", encoding="utf-8")
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(gora + "## Dziennik\n" + "\n".join(wstep) + "\n" + "\n".join(blok) + "\n" + "\n".join(nowe) + "\n", encoding="utf-8")
+    tmp.replace(p)
     print(f"ok: {len(stare)} wpisów do archiwum")
 
 

@@ -7,7 +7,10 @@ pilnuje swoich obietnic i sama przypomina sobie o zaległych sprawach.
 - Linuksa, który chodzi cały czas: **tani serwer w chmurze (VPS, 15–25 zł/mies.)** albo **mini PC / Raspberry Pi w domu**.
   Python 3.10+, `tmux`, `git`, `cron` (na Debianie/Ubuntu: `sudo apt install python3 tmux git cron`).
 - Zwykłego konta użytkownika — **nie instaluj jako root** (asystentka ma wtedy tylko Twoje uprawnienia).
-- Subskrypcji Claude (Pro albo Max) i zainstalowanego Claude Code (`npm install -g @anthropic-ai/claude-code`).
+- Node.js 18+ z npm (na Debianie/Ubuntu: `sudo apt install nodejs npm`), subskrypcji Claude (Pro albo Max)
+  i zainstalowanego Claude Code (`npm install -g @anthropic-ai/claude-code`).
+- **Nie uruchamiaj asystentki z `--dangerously-skip-permissions`.** Claude Code będzie pytał o zgodę na ryzykowne polecenia —
+  to Twój bezpiecznik. Zaufane polecenia dodasz z czasem w `.claude/settings.json` (`permissions.allow`).
 - Konta na Telegramie.
 
 ## Krok 1 — pobierz i ustaw
