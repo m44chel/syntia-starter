@@ -37,6 +37,15 @@ Możesz go uruchamiać wiele razy — niczego nie zdubluje ani nie nadpisze.
 3. Napisz cokolwiek do swojego bota. Dostaniesz kod parowania → w Claude Code: `/telegram:access pair <kod>`.
    Od teraz tylko Ty możesz do niej pisać.
 
+## Krok 3b — Kontra (druga AI, polecane)
+Kontra to drugi model, który sprawdza asystentkę, co noc sprząta jej pamięć i rano wypomina zaległe sprawy.
+Najprościej darmowy Gemini CLI:
+```bash
+npm install -g @google/gemini-cli
+gemini            # raz: zaloguj się kontem Google, potem /quit
+```
+W `config.env` zostaw `KONTRA_CMD="gemini -p"` (albo wpisz inne polecenie, które przyjmuje treść jako ostatni argument).
+
 ## Krok 4 — start
 ```bash
 bash narzedzia/start.sh

@@ -13,6 +13,8 @@ command -v tmux >/dev/null && ok "tmux" || zle "tmux (sudo apt install tmux)"
 command -v git >/dev/null && ok "git" || zle "git (sudo apt install git)"
 command -v crontab >/dev/null && ok "cron" || zle "cron (sudo apt install cron)"
 command -v claude >/dev/null && ok "Claude Code" || zle "Claude Code (npm install -g @anthropic-ai/claude-code, potem: claude → zaloguj się)"
+KCMD=$(grep -E "^KONTRA_CMD=" "$R/config.env" 2>/dev/null | cut -d= -f2- | tr -d "\"'" | cut -d" " -f1); KCMD=${KCMD:-gemini}
+command -v "$KCMD" >/dev/null && ok "Kontra: $KCMD" || echo "  ! Kontra ($KCMD) nie znaleziona — zainstaluj np. Gemini CLI: npm install -g @google/gemini-cli (asystentka działa i bez niej)"
 [ "$(id -u)" = "0" ] && echo "  ! Uruchamiasz jako root — lepiej zwykłe konto (asystentka ma wtedy mniej uprawnień)."
 [ "$BRAK" = 1 ] && [ "${POMIN_WYMAGANIA:-0}" != 1 ] && { echo "Doinstaluj brakujące rzeczy i uruchom ponownie."; exit 1; }
 
@@ -49,10 +51,12 @@ p.write_text(json.dumps(d, ensure_ascii=False, indent=2))
 print("  ✓ dopisany do", p)
 PY
 
-echo "5/5 Sekretarz (co 10 minut przypomina asystentce o zaległych obietnicach)"
-LINIA="*/10 * * * * python3 $R/narzedzia/obietnice.py przypomnij >> $ASYSTENTKA_DOM/dane/sekretarz.log 2>&1 # syntia-starter"
-{ crontab -l 2>/dev/null | grep -v '# syntia-starter' || true; echo "$LINIA"; } | crontab -
-ok "wpis w crontab twojego konta"
+echo "5/5 Automaty (Sekretarz + Kontra)"
+LINIE="*/10 * * * * python3 $R/narzedzia/obietnice.py przypomnij >> $ASYSTENTKA_DOM/dane/sekretarz.log 2>&1 # syntia-starter
+30 3 * * * python3 $R/narzedzia/kontra.py porzadki >> $ASYSTENTKA_DOM/dane/kontra.log 2>&1 # syntia-starter
+30 6 * * * python3 $R/narzedzia/kontra.py wypominki >> $ASYSTENTKA_DOM/dane/kontra.log 2>&1 # syntia-starter"
+{ crontab -l 2>/dev/null | grep -v '# syntia-starter' || true; echo "$LINIE"; } | crontab -
+ok "crontab: Sekretarz co 10 min, porządki pamięci 3:30, wypominki Kontry 6:30"
 
 echo
 echo "Gotowe. Dalej (raz): bot w Telegramie — zobacz INSTALL.md, krok 3."
