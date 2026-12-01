@@ -148,5 +148,5 @@ bash "$R/narzedzia/start.sh"
 sleep 15
 python3 "$R/narzedzia/stan.py"
 echo
-echo "${G}Napisz teraz do swojego bota na Telegramie. Na początek przedstaw się i powiedz, nad czym pracujesz.${N}"
+echo "${G}Za chwilę asystentka napisze do Ciebie na Telegramie: przedstawi się i pokaże, jak Kontra sprawdza jej pracę.${N}"
 echo "Podgląd asystentki: tmux attach -t $TMUX_SESJA (odłączasz: Ctrl+B, potem D)."
