@@ -1,80 +1,69 @@
-# Instalacja Syntia Starter (ok. 20 minut)
+# Instalacja Syntia Starter (ok. 15 minut)
 
 Po instalacji masz dwie AI: asystentkę (Claude Code), z którą piszesz na Telegramie, i Kontrę (Gemini),
-która ją sprawdza, rano wypomina zaległe sprawy i w nocy sprząta jej pamięć. Bez Kontry to zwykły bot, więc nie pomijaj kroku 3.
+która ją sprawdza, rano wypomina zaległe sprawy i w nocy sprząta jej pamięć. Bez Kontry to zwykły bot, więc nie pomijaj kroku 2.
 
 ## Czego potrzebujesz
 - Linuksa, który chodzi cały czas: **domowy serwer, tani VPS (15–25 zł/mies.), mini PC albo Raspberry Pi**.
 - Zwykłego konta użytkownika. **Nie instaluj jako root** (asystentka ma wtedy tylko Twoje uprawnienia).
-- Subskrypcji Claude (Pro albo Max), konta Google (dla Kontry, darmowe) i konta na Telegramie.
+- Subskrypcji Claude (Pro albo Max), konta Google (dla Kontry) i konta na Telegramie.
 - **Nie uruchamiaj asystentki z `--dangerously-skip-permissions`.** Claude Code będzie pytał o zgodę na ryzykowne polecenia.
   To Twój bezpiecznik. Zaufane polecenia dodasz z czasem w `.claude/settings.json` (`permissions.allow`).
 
 ## Krok 0 — programy (raz, jedyne miejsce z sudo)
-Na Debianie/Ubuntu:
+Na Debianie/Ubuntu skopiuj cały blok:
 ```bash
 sudo apt update && sudo apt install -y python3 tmux git cron curl
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -   # Node.js 22 (systemowy bywa za stary dla Gemini)
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
 npm config set prefix ~/.local
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
-npm install -g @anthropic-ai/claude-code @google/gemini-cli
+npm install -g @anthropic-ai/claude-code @google/gemini-cli bun
 ```
-Dzięki `prefix ~/.local` programy z npm instalują się na Twoim koncie, bez sudo.
+Node.js 22 bierzemy z NodeSource, bo systemowy bywa za stary dla Gemini. Dzięki `prefix ~/.local` programy z npm
+instalują się na Twoim koncie, bez sudo. Ostrzeżenia `npm warn deprecated` są normalne. Na koniec sprawdź:
+`claude --version` i `gemini --version` (oba pokażą numer wersji).
 
-## Krok 1 — pobierz i ustaw
+## Krok 1 — pobierz i zainstaluj
+Przygotuj bota: w Telegramie napisz do **@BotFather** → `/newbot` → nazwa i login bota → skopiuj token.
 ```bash
 git clone https://github.com/m44chel/syntia-starter.git ~/syntia-starter
 cd ~/syntia-starter
-bash narzedzia/instaluj.sh   # sprawdzi wymagania i utworzy config.env
-nano config.env              # imię asystentki i Twoje (zapis: Ctrl+O, Enter, Ctrl+X)
-```
-
-## Krok 2 — zainstaluj (bez sudo)
-```bash
 bash narzedzia/instaluj.sh
 ```
-Instalator utworzy katalog asystentki (`~/asystentka`) z jej „konstytucją” (`CLAUDE.md`) i pamięcią,
-sam dopisze hook do ustawień Claude Code i włączy automaty w crontabie Twojego konta:
-Sekretarz (co 10 minut), porządki pamięci Kontry (3:30) i wypominki Kontry (6:30).
-Możesz go uruchamiać wiele razy, niczego nie zdubluje ani nie nadpisze.
+Instalator sprawdzi programy i zada kilka pytań: imię asystentki, jak ma się do Ciebie zwracać i token bota.
+Potem poprosi, żebyś napisał cokolwiek do swojego bota. Tak Cię rozpozna i od tej chwili tylko Ty możesz do niej pisać.
+Sam zainstaluje wtyczkę Telegram, utworzy katalog asystentki (`~/asystentka`) z jej „konstytucją” i pamięcią
+i włączy automaty: Sekretarz (co 10 minut), porządki pamięci (3:30) i wypominki Kontry (6:30).
+Możesz go uruchamiać wiele razy, niczego nie zdubluje. Ustawienia zmienisz w `~/syntia-starter/config.env`.
 
-## Krok 3 — podłącz drugą AI (Kontrę)
+## Krok 2 — podłącz drugą AI (Kontrę)
 ```bash
 gemini            # raz: wybierz logowanie kontem Google, zaloguj się, potem wpisz /quit
 python3 ~/syntia-starter/narzedzia/kontra.py sprawdz ~/syntia-starter/README.md "test Kontry"
 ```
-Kontra powinna odpisać ocenę zaczynającą się od „Wniosek:”. Jeśli zamiast tego widzisz „⚠ Kontra nie działa”,
-sprawdź, czy `gemini` jest zalogowany. Nie idź dalej, dopóki test nie przejdzie.
-Logujesz się darmowym albo płatnym kontem Google. Darmowe wystarczy na próbę (słabszy model, ok. 1000 zapytań dziennie).
-Płatne (Google AI Pro) daje mocniejszą Kontrę, wyższe limity i Google nie uczy się na Twoich tekstach.
-Chcesz inny model? Wpisz w `config.env` w `KONTRA_CMD` polecenie, które przyjmuje treść jako ostatni argument.
+Kontra powinna odpisać ocenę zaczynającą się od „Wniosek:”. Jeśli widzisz „⚠ Kontra nie działa”, sprawdź,
+czy `gemini` jest zalogowany. Nie idź dalej, dopóki test nie przejdzie.
 
-## Krok 4 — bot na Telegramie
-1. W Telegramie napisz do **@BotFather** → `/newbot` → nazwa i login bota → dostaniesz token.
-2. Zaloguj Claude Code i zainstaluj wtyczkę Telegram:
-   ```
-   cd ~/asystentka
-   claude
-   /plugin install telegram@claude-plugins-official
-   /telegram:configure          (wklej token od BotFathera)
-   /exit
-   ```
+Darmowe konto Google wystarczy na próbę (słabszy model, ok. 1000 zapytań dziennie). Płatne (Google AI Pro) daje
+mocniejszą Kontrę, wyższe limity i Google nie uczy się na Twoich tekstach. Chcesz inny model? Wpisz w `config.env`
+w `KONTRA_CMD` polecenie, które przyjmuje treść jako ostatni argument.
 
-## Krok 5 — start
+## Krok 3 — zaloguj Claude (raz)
+```bash
+cd ~/asystentka && claude
+```
+Pokaże link: otwórz go, zaloguj się kontem Claude, wklej kod. Zgódź się na zaufanie katalogu, potem wpisz `/exit`.
+
+## Krok 4 — start
 ```bash
 bash ~/syntia-starter/narzedzia/start.sh
 ```
-Asystentka działa w tle (tmux). Podejrzeć ją możesz przez `tmux attach -t asystentka` (`Ctrl+B`, potem `D` odłącza).
-
-## Krok 6 — sparuj się z botem (raz)
-1. Napisz cokolwiek do swojego bota. Odpisze kodem parowania.
-2. `tmux attach -t asystentka`, wpisz `/telegram:access pair <kod>`, odłącz się (`Ctrl+B`, `D`).
-3. Od teraz tylko Ty możesz do niej pisać.
+Gotowe. Napisz do niej na Telegramie. Asystentka działa w tle (tmux): podejrzysz ją przez `tmux attach -t asystentka`,
+odłączysz się `Ctrl+B`, potem `D`.
 
 ## Pierwsza rozmowa
-Napisz jej na Telegramie, kim jesteś i nad czym pracujesz. Poproś, żeby zapisała najważniejsze ustalenia
-w `pamiec/decyzje.md`. Od tej chwili:
+Napisz jej, kim jesteś i nad czym pracujesz. Poproś, żeby zapisała najważniejsze ustalenia w `pamiec/decyzje.md`. Od tej chwili:
 - każdą Twoją decyzję zapisuje,
 - każdą obietnicę z terminem wpisuje do `narzedzia/obietnice.py`, a Sekretarz jej przypomina,
 - zanim pokaże Ci coś ważnego, daje to do sprawdzenia Kontrze,
@@ -82,8 +71,14 @@ w `pamiec/decyzje.md`. Od tej chwili:
 
 Sprawdź, czy działa: napisz „zapamiętaj, że w piątki nie pracuję” i „przypomnij mi jutro o 9 o fakturze”.
 
+## Gdy coś nie działa
+- Bot nie odpisuje: `tmux attach -t asystentka` i zobacz, czy Claude o coś nie pyta (zgoda na polecenie, logowanie).
+- Nie sparowało się w kroku 1: napisz do bota, dostaniesz kod, potem w `tmux attach -t asystentka` wpisz `/telegram:access pair <kod>`.
+- Wtyczka się nie zainstalowała: w Claude Code wpisz `/plugin install telegram@claude-plugins-official`.
+
 ## Bezpieczeństwo
 - Asystentka ma dostęp do komputera, na którym działa. Nie dawaj jej haseł ani dostępu do kont, których nie potrzebuje.
 - Rzeczy nieodwracalne (wysyłka na zewnątrz, płatności, kasowanie) robi tylko po Twoim wyraźnym „tak”. To jest w jej zasadach,
   ale i tak trzymaj ją z dala od tego, czego nie chcesz ryzykować.
+- Token bota leży w `~/.claude/channels/telegram/.env` (tylko do odczytu dla Ciebie). Nie wrzucaj go nigdzie.
 - Przed udostępnieniem swoich zmian innym uruchom `narzedzia/sprawdz_czystosc.sh` (wykrywa klucze i Twoje prywatne dane).

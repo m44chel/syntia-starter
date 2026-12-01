@@ -30,13 +30,11 @@ Jak Kontra nie działa, asystentka dostaje wyraźne ostrzeżenie. Nie udaje, że
 
 ## Instalacja
 
-Programy na start (Node.js, tmux, git, Claude Code, Gemini CLI) instalujesz jednym blokiem z kroku 0 w [INSTALL.md](INSTALL.md). Potem asystentka:
+Programy na start (Node.js, tmux, git, Claude Code, Gemini CLI) instalujesz jednym blokiem z kroku 0 w [INSTALL.md](INSTALL.md). Potem przygotuj bota u @BotFather i:
 
 ```bash
 git clone https://github.com/m44chel/syntia-starter.git ~/syntia-starter && cd ~/syntia-starter
-bash narzedzia/instaluj.sh      # sprawdza wymagania, tworzy config.env
-nano config.env                 # imię asystentki i Twoje
-bash narzedzia/instaluj.sh      # instaluje (bez sudo)
+bash narzedzia/instaluj.sh      # zapyta o imiona i token bota, sparuje Cię z botem, zainstaluje wtyczkę
 ```
 
 Potem Kontra. Tego kroku nie pomijaj, bo bez niego nikt nie sprawdza asystentki.
@@ -48,7 +46,7 @@ python3 ~/syntia-starter/narzedzia/kontra.py sprawdz ~/syntia-starter/README.md 
 
 Ostatnie polecenie to test. Kontra powinna odpisać ocenę z linijką „Wniosek:”. Jak jej nie ma, nie idź dalej, tylko najpierw to napraw.
 
-Bot na Telegramie, start i parowanie: krok po kroku w [INSTALL.md](INSTALL.md).
+Na koniec raz zaloguj Claude (`cd ~/asystentka && claude`) i odpal `bash ~/syntia-starter/narzedzia/start.sh`. Szczegóły w [INSTALL.md](INSTALL.md).
 
 ## Zasady bezpieczeństwa
 

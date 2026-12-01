@@ -13,6 +13,7 @@ command -v tmux >/dev/null && ok "tmux" || zle "tmux (sudo apt install tmux)"
 command -v git >/dev/null && ok "git" || zle "git (sudo apt install git)"
 command -v crontab >/dev/null && ok "cron" || zle "cron (sudo apt install cron)"
 NV=$(node -v 2>/dev/null | tr -dc 0-9. | cut -d. -f1); [ "${NV:-0}" -ge 20 ] && ok "Node.js $NV" || zle "Node.js 20+ (masz: ${NV:-brak}) — zobacz INSTALL.md, krok 0"
+command -v bun >/dev/null && ok "bun (dla wtyczki Telegram)" || zle "bun (npm install -g bun) — potrzebny wtyczce Telegram"
 command -v claude >/dev/null && ok "Claude Code" || zle "Claude Code (npm install -g @anthropic-ai/claude-code, potem: claude → zaloguj się)"
 KCMD=$(grep -E "^KONTRA_CMD=" "$R/config.env" 2>/dev/null | cut -d= -f2- | tr -d "\"'" | cut -d" " -f1); KCMD=${KCMD:-gemini}
 command -v "$KCMD" >/dev/null && ok "Kontra: $KCMD" || zle "Kontra ($KCMD) — druga AI jest obowiązkowa: npm install -g @google/gemini-cli, potem gemini → zaloguj się"
@@ -21,10 +22,14 @@ command -v "$KCMD" >/dev/null && ok "Kontra: $KCMD" || zle "Kontra ($KCMD) — d
 
 echo "2/5 Ustawienia"
 if [ ! -f "$R/config.env" ]; then
-  cp "$R/config.env.example" "$R/config.env"
-  sed -i "s#^ASYSTENTKA_DOM=.*#ASYSTENTKA_DOM=$HOME/asystentka#" "$R/config.env"
-  echo "  Utworzyłam $R/config.env — wpisz imię asystentki i swoje (nano config.env), potem uruchom instalator jeszcze raz."
-  exit 0
+  if [ -t 0 ]; then
+    python3 "$R/narzedzia/konfiguruj.py" || exit 1
+  else
+    cp "$R/config.env.example" "$R/config.env"
+    sed -i "s#^ASYSTENTKA_DOM=.*#ASYSTENTKA_DOM=$HOME/asystentka#" "$R/config.env"
+    echo "  Utworzyłam $R/config.env — uzupełnij go (albo uruchom: python3 narzedzia/konfiguruj.py) i uruchom instalator jeszcze raz."
+    exit 0
+  fi
 fi
 set -a; . "$R/config.env"; set +a
 ok "asystentka: $ASYSTENTKA_IMIE, właściciel: $WLASCICIEL_IMIE, katalog: $ASYSTENTKA_DOM"
@@ -61,5 +66,5 @@ LINIE="*/10 * * * * $P python3 $R/narzedzia/obietnice.py przypomnij >> $ASYSTENT
 ok "crontab: Sekretarz co 10 min, porządki pamięci 3:30, wypominki Kontry 6:30"
 
 echo
-echo "Gotowe. Dalej: INSTALL.md, krok 3 (test Kontry), potem kroki 4–6 (bot w Telegramie, start, parowanie)."
+echo "Gotowe. Dalej: INSTALL.md, krok 3 (zaloguj Gemini i test Kontry), krok 4 (zaloguj Claude) i start."
 echo "Start asystentki:  bash $R/narzedzia/start.sh"
