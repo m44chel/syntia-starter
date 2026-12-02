@@ -6,7 +6,7 @@
 
 **Zobacz w 75 sekund, jak to działa:** co widzisz na telefonie i co w tym czasie dzieje się w tle.
 
-[![Filmik: Syntia Starter w akcji](docs/film-podglad.png)](docs/film.mp4)
+<a href="docs/film.mp4"><img src="docs/film-podglad.png" alt="Filmik: Syntia Starter w akcji" width="300"></a>
 
 Od kilku miesięcy pracuję z własną asystentką AI. Piszę do niej przez Telegram, a ona robi robotę na moim serwerze. Obok pracuje druga AI, która ją sprawdza. To repo to szkielet wycięty z mojego układu, żebyś mógł postawić coś podobnego u siebie.
 
