@@ -4,6 +4,10 @@
 
 ![Jak to działa](docs/schemat.png)
 
+**Zobacz w 75 sekund, jak to działa:** co widzisz na telefonie i co w tym czasie dzieje się w tle.
+
+[![Filmik: Syntia Starter w akcji](docs/film-podglad.png)](docs/film.mp4)
+
 Od kilku miesięcy pracuję z własną asystentką AI. Piszę do niej przez Telegram, a ona robi robotę na moim serwerze. Obok pracuje druga AI, która ją sprawdza. To repo to szkielet wycięty z mojego układu, żebyś mógł postawić coś podobnego u siebie.
 
 Najwięcej dały mi trzy rzeczy. Pierwsza to zapisywanie decyzji, żeby nie wracać w kółko do tych samych tematów. Druga to pilnowanie obietnic, bo „zrobię jutro” bez terminu w praktyce znaczy „nigdy”. Trzecia to druga AI, która mówi „to jest źle”, zanim zobaczę to ja.
@@ -60,6 +64,8 @@ Rzeczy nieodwracalne, czyli wysyłkę czegoś na zewnątrz, płatności i kasowa
 | `narzedzia/id_wiad.py`, `narzedzia/sprawdz_czystosc.sh` | drobne skrypty pomocnicze |
 
 ## In English
+
+[▶ 75-second demo video (Polish UI)](docs/film.mp4): what you see on the phone and what happens in the background.
 
 For months I've worked with my own AI assistant, plus a second AI that checks her work. This repo is the skeleton of that setup. The assistant runs on Claude Code (Claude Pro/Max subscription) on your own Linux box: a home server, a cheap VPS, a mini PC or a Raspberry Pi. No root needed. You talk to her over Telegram through the official Telegram plugin for Claude Code.
 
