@@ -65,7 +65,7 @@ Rzeczy nieodwracalne, czyli wysyłkę czegoś na zewnątrz, płatności i kasowa
 
 ## In English
 
-[▶ 76-second demo video (Polish UI, easy to follow)](docs/film.mp4): what you see on the phone and what happens in the background.
+[▶ 75-second demo video](docs/film-en.mp4): what you see on the phone and what happens in the background. Full English language support comes in the next version if there is interest.
 
 Every day I work with my own AI assistant, plus a second AI that checks her work. This repo is the skeleton of that setup. The assistant runs on Claude Code (Claude Pro/Max subscription) on your own Linux box: a home server, a cheap VPS, a mini PC or a Raspberry Pi. No root needed. You talk to her over Telegram through the official Telegram plugin for Claude Code.
 
